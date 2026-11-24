@@ -1,0 +1,16 @@
+{
+  "id": "lllll188/verp-dpo-final669",
+  "title": "VERP DPO Final 669",
+  "code_file": "verp-dpo-final669.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": [
+    "lllll188/verp-sft669-dpo-inputs-nov24"
+  ],
+  "kernel_sources": [],
+  "competition_sources": [],
+  "model_sources": []
+}

@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Local secrets / credentials
+.env
+*.env
+.kaggle/
+
+# Large experiment artifacts. Curated evidence files below are force-added
+# explicitly with `git add -f` and stay tracked regardless of these rules.
+*.zip
+*.tar.gz
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.gguf
+results/VERP-minimal/kaggle-out/
+results/VERP-minimal/arms/
+results/VERP-minimal/upstream/
+results/VERP-minimal/kaggle-assets/
+results/VERP-minimal/kaggle-client/
+results/VERP-minimal/m0-upload/
+results/VERP-minimal/rebuild-upload/
+results/VERP-minimal/pairs/
+results/VERP-minimal/evidence.zip
