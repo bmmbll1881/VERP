@@ -1,15 +1,13 @@
 # VERP｜长程购物 Agent 后训练（SFT → DPO）
 
 在 [`YYHDBL/shopping-grpo-longhorizon`](https://github.com/YYHDBL/shopping-grpo-longhorizon)
-的 ShopSimulator v2.1 环境与 Reward v3 契约上，复现并改造训练链路：从教师轨迹做
-监督微调，再用可审计的偏好对做步级 DPO，最后用离线偏好门禁与六题在线配对同时验收。
+的 ShopSimulator v2.1 环境与 Reward v3 契约上，复现并改造训练链路：从教师轨迹做监督微调，再用可审计的偏好对做步级 DPO，并用 Final-200 Clean 全量配对、200 题 Gemini 盲测与 64 题正反序交换复跑验收。DPO-v1 已过审归档并锁定为当前基线。
 
 **Qwen3.5-2B · QLoRA SFT · Step-level DPO · ShopSimulator v2.1 · Reward v3**
 
 [看演示](docs/demo.md#快速预览) · [复现](#验收与复现) · [技术说明](docs/POSTTRAINING.md)
 
-本仓库是面试呈现用的精简版：只保留可复核的代码、配置与结果摘要，约 9.6 GB 的训练
-产物、模型权重与上传包不入库（见 `.gitignore`）。
+本仓库是面试呈现用的精简版：只保留可复核的代码、配置与结果摘要，约 9.6 GB 的训练产物、模型权重与上传包不入库（见 `.gitignore`）。
 
 ## 演示结果
 
@@ -18,8 +16,10 @@
 | 六题在线面板，m0 与 DPO 臂共用同一基座、同一模拟器 | 平均最终奖励 0.5274 → 0.6392，严格成功保持 4/6，无退化。 |
 | 任务 14141 原本重复搜索直到步数上限 | 终局改为部分成功，平均步数 10.17 → 7.83，guard 拒绝 5 → 0。 |
 | 11 道 dev 偏好对做离线评分 | mean margin 0.1642 → 0.2331（+0.0689），wins 9 → 10，chosen logp 仅变化 −0.0037。 |
+| Final-200 Clean 全量配对（冻结协议） | Reward v3 均值 0.4796 → 0.5202，Δ = +0.0406（95% CI [+0.0070, +0.0797]）；严格成功 127/200 → 131/200（McNemar p=0.219）。 |
+| 200 题 Gemini 盲测 + 64 题正反序交换复跑 | 156/200 判平；44 道非平局交换一致 37/44（84.1%），一致题中 DPO 25 vs SFT 12（精确双侧二项 p=0.0470）。 |
 
-[在线评测输出](results/VERP-minimal/arms/grpo/dpo-final669-online/result.json) · [训练摘要](results/VERP-minimal/kaggle-out/dpo-final669-evidence/train_summary.json)
+[在线评测输出](results/VERP-minimal/arms/grpo/dpo-final669-online/result.json) · [训练摘要](results/VERP-minimal/server-out/dpo-final669-evidence/train_summary.json) · [Final-200 汇总](results/VERP-minimal/arms/grpo/final-clean-v1/summary.json) · [盲测结果](results/VERP-minimal/arms/grpo/final-clean-audit/blind_gemini_200/final_blind_result.md) · [交换复跑判定](results/VERP-minimal/arms/grpo/final-clean-audit/blind_gemini_200/run_20261125_swap/swap_consistency_report.md)
 
 ## 调用链
 
@@ -49,16 +49,19 @@ flowchart LR
 
 | 证据 | 实际覆盖 |
 | --- | --- |
-| [偏好对报告](results/VERP-minimal/kaggle-assets/dpo-final669-inputs/pairs/pair-report.json) | `passed=true`，`require_replay=true`；12 train / 11 dev 对，train SHA-256 `c09e97bb…`，dev `8dcdc391…`。 |
-| [训练摘要](results/VERP-minimal/kaggle-out/dpo-final669-evidence/train_summary.json) · [训练日志](results/VERP-minimal/kaggle-out/dpo-final669-evidence/dpo.log) · [SHA256SUMS](results/VERP-minimal/kaggle-out/dpo-final669-evidence/SHA256SUMS) | `accepted=true`，2 epoch 正常结束，峰值 7.60 GiB；基座权重 `965b3095…`、配置 `e7a27758…` 与冻结值一致。 |
+| [偏好对报告](results/VERP-minimal/server-assets/dpo-final669-inputs/pairs/pair-report.json) | `passed=true`，`require_replay=true`；12 train / 11 dev 对，train SHA-256 `c09e97bb…`，dev `8dcdc391…`。 |
+| [训练摘要](results/VERP-minimal/server-out/dpo-final669-evidence/train_summary.json) · [训练日志](results/VERP-minimal/server-out/dpo-final669-evidence/dpo.log) · [SHA256SUMS](results/VERP-minimal/server-out/dpo-final669-evidence/SHA256SUMS) | `accepted=true`，2 epoch 正常结束，峰值 7.60 GiB；基座权重 `965b3095…`、配置 `e7a27758…` 与冻结值一致。 |
 | [在线评测](results/VERP-minimal/arms/grpo/dpo-final669-online/result.json) | 六题两臂均 6/6 有效 Reward v3 终局；严格成功 4/6 vs 4/6，平均最终奖励 0.5274 → 0.6392，`online_no_regression` / `dev_margin_up` / `chosen_logp_not_collapsed` 全为 true。 |
-| [交接与审计记录](results/VERP-minimal/STATUS.md) | 完整工作日志，含失败结论：A2 轨迹级 DPO 未过对齐门槛，RSI-1 因下游退化暂停。 |
+| [Final-200 汇总](results/VERP-minimal/arms/grpo/final-clean-v1/summary.json) · [CPU 审计](results/VERP-minimal/arms/grpo/final-clean-audit/audit_summary.md) | 200 对完整轨迹；Δ = +0.0406，95% CI 不跨 0；严格成功 131 vs 127，McNemar p=0.219。 |
+| [盲测结果](results/VERP-minimal/arms/grpo/final-clean-audit/blind_gemini_200/final_blind_result.json) · [交换复跑判定](results/VERP-minimal/arms/grpo/final-clean-audit/blind_gemini_200/run_20261125_swap/swap_consistency_report.json) | 200/200 有效答卷；156 平局、44 非平局；交换一致 37/44，一致子集 DPO 25 vs SFT 12，p=0.0470。 |
+| [16 题退化归因](results/VERP-minimal/arms/grpo/final-clean-audit/followup/degradation_attribution_16.md) | 12 道 DPO 退化中 8 道长链路漂移、4 道规格过滤错误；4 道 SFT 退化中 3 道规格过滤错误、1 道过早终止搜索。 |
+| [交接与审计记录](results/VERP-minimal/STATUS.md) | 完整工作日志，含失败结论：A2 轨迹级 DPO 未过对齐门槛，RSI-1 因下游退化暂停；也含 DPO-v1 过审归档与题号更正。 |
 
-训练在 Kaggle T4×2 的 Draft Session 中执行，`results/VERP-minimal/kaggle-kernel/dpo-final669/`
-为当时的 notebook；评测在 WSL 本机以 NF4 加载两臂并接真实模拟器。复跑前先做预检：
+训练在服务器（Tesla T4 双卡）上执行，`results/VERP-minimal/server-jobs/dpo-final669/`
+为当时的训练脚本；评测在本地以 NF4 加载两臂并接真实模拟器。复跑前先做预检：
 
 ```powershell
-python results/VERP-minimal/local-wsl/eval_dpo_final669.py --preflight
+python results/VERP-minimal/local/eval_dpo_final669.py --preflight
 ```
 
 ## 目录
@@ -67,16 +70,18 @@ python results/VERP-minimal/local-wsl/eval_dpo_final669.py --preflight
 | --- | --- |
 | `docs/POSTTRAINING.md` · `docs/demo.md` | 技术说明与演示手册：设计取舍、失败对照、面试追问点 |
 | `s1_token_level_base.py` | 独立教学脚本：token mask、PPO clip 与 DPO pair loss |
-| `results/VERP-minimal/local-wsl/` | 冻结的 DPO runner 与六题在线评测器 |
-| `results/VERP-minimal/kaggle-kernel/` · `kaggle-assets/` | Kaggle 训练 notebook 与审计后的偏好对 |
-| `results/VERP-minimal/kaggle-out/` · `arms/` | 训练摘要、日志与在线评测结果 |
+| `results/VERP-minimal/local/` | 冻结的 DPO runner 与六题在线评测器 |
+| `results/VERP-minimal/server-jobs/` · `server-assets/` | 服务器训练脚本与审计后的偏好对 |
+| `results/VERP-minimal/server-out/` · `arms/` | 训练摘要、日志与在线评测结果 |
 | `results/VERP-minimal/STATUS.md` | 完整交接与审计记录 |
 
 ## 诚实边界
 
 - 六题面板每题一个 seed，奖励提升由单题贡献，不能外推为整体能力提升。
-- 没有新增严格成功；4/6 的上限未被突破。
+- Final-200 Clean 已跑完：Reward v3 均值提升有统计支持，但严格成功 131 vs 127 的
+  McNemar p=0.219，不能表述为严格成功率显著跃升。
+- Gemini 盲测结论限定在一致非平局子集（DPO 25 vs SFT 12，p=0.0470）；156 平局与 7 道非平局翻转题均保留为不确定样本，不强行裁决。
 - DPO 是叠加在 SFT-669 上的 LoRA 适配器，未合并为完整模型。
-- 未实现 veRL 在线 GRPO，Final-200 Clean 全集未运行；历史盲测（另一条早期臂
-  A2r）strict 49% 低于上游 step100 的 62%，不应与本报告模型混用。
+- 未实现 veRL 在线 GRPO；历史盲测（另一条早期臂 A2r）strict 49% 低于上游 step100
+  的 62%，不应与本报告模型混用。
 - 上游 step100 权重未取得，上游数字为公开归档值，非本地逐字节复跑。

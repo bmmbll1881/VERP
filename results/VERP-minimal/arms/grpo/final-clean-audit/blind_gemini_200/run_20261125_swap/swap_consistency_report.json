@@ -1,0 +1,68 @@
+{
+  "gate": {
+    "consistency_threshold": 0.8,
+    "significance_threshold": 0.05,
+    "require_all_64": true
+  },
+  "coverage": {
+    "expected": 64,
+    "valid": 64,
+    "missing": [],
+    "rejected_rows": 0
+  },
+  "non_tie": {
+    "n": 44,
+    "consistent": 37,
+    "inconsistent": 7,
+    "consistency_rate": 0.8409090909090909,
+    "swapped_preference": {
+      "A": 20,
+      "B": 19,
+      "TIE": 5
+    },
+    "deblinded_arms": {
+      "SFT": 13,
+      "DPO": 26,
+      "tie": 5
+    },
+    "inconsistent_keys": [
+      "agent_04:1",
+      "agent_04:3",
+      "agent_05:10",
+      "agent_06:5",
+      "agent_07:20",
+      "agent_08:3",
+      "agent_10:7"
+    ]
+  },
+  "tie_controls": {
+    "n": 20,
+    "consistent": 16,
+    "inconsistent": 4,
+    "consistency_rate": 0.8,
+    "swapped_preference": {
+      "TIE": 16,
+      "A": 3,
+      "B": 1
+    },
+    "deblinded_arms": {
+      "tie": 16,
+      "DPO": 3,
+      "SFT": 1
+    },
+    "inconsistent_keys": [
+      "agent_03:4",
+      "agent_06:3",
+      "agent_08:17",
+      "agent_10:18"
+    ]
+  },
+  "concordant_non_tie": {
+    "DPO": 25,
+    "SFT": 12,
+    "ties_after_swap": 0,
+    "exact_two_sided_binomial_p": 0.04703102743951604
+  },
+  "decision": "DPO-v1 正式过审归档",
+  "decision_reason": "64/64 交换题完成；非平局正反序一致率≥80%，且一致题中 DPO 显著多于 SFT"
+}

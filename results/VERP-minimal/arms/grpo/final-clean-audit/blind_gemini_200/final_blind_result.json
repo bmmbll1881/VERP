@@ -1,0 +1,1736 @@
+{
+  "status": "complete",
+  "expected": 200,
+  "unique_valid": 200,
+  "anonymous_preference": {
+    "TIE": 156,
+    "B": 24,
+    "A": 20
+  },
+  "deblinded_arm_counts": {
+    "tie": 156,
+    "SFT": 15,
+    "DPO": 29
+  },
+  "non_tie_total": 44,
+  "sft_share_of_non_tie": 0.3409090909090909,
+  "duplicates": [
+    {
+      "agent": "agent_04",
+      "item": 19,
+      "preference": "TIE",
+      "timestamps": [
+        "2026-11-25T04:00:29.511Z",
+        "2026-11-25T04:00:30.527Z"
+      ]
+    },
+    {
+      "agent": "agent_04",
+      "item": 20,
+      "preference": "TIE",
+      "timestamps": [
+        "2026-11-25T04:00:54.151Z",
+        "2026-11-25T04:00:55.287Z"
+      ]
+    }
+  ],
+  "rejected_rows": [
+    {
+      "agent": "agent_01",
+      "item": 1,
+      "why": "no_gemini_answer_echoed_prompt"
+    },
+    {
+      "agent": "agent_01",
+      "item": 2,
+      "why": "no_gemini_answer_echoed_prompt"
+    },
+    {
+      "agent": "agent_03",
+      "item": 1,
+      "why": "no_gemini_answer_echoed_prompt"
+    },
+    {
+      "agent": "agent_03",
+      "item": 2,
+      "why": "no_gemini_answer_echoed_prompt"
+    },
+    {
+      "agent": "agent_03",
+      "item": 3,
+      "why": "no_gemini_answer_echoed_prompt"
+    },
+    {
+      "agent": "agent_04",
+      "item": 1,
+      "why": "no_gemini_answer_echoed_prompt"
+    },
+    {
+      "agent": "agent_04",
+      "item": 2,
+      "why": "no_gemini_answer_echoed_prompt"
+    },
+    {
+      "agent": "agent_06",
+      "item": 1,
+      "why": "no_gemini_answer_echoed_prompt"
+    },
+    {
+      "agent": "agent_06",
+      "item": 2,
+      "why": "no_gemini_answer_echoed_prompt"
+    },
+    {
+      "agent": "agent_07",
+      "item": 1,
+      "why": "no_gemini_answer_echoed_prompt"
+    },
+    {
+      "agent": "agent_07",
+      "item": 2,
+      "why": "no_gemini_answer_echoed_prompt"
+    },
+    {
+      "agent": "agent_08",
+      "item": 1,
+      "why": "no_gemini_answer_echoed_prompt"
+    },
+    {
+      "agent": "agent_08",
+      "item": 2,
+      "why": "no_gemini_answer_echoed_prompt"
+    },
+    {
+      "agent": "agent_09",
+      "item": 1,
+      "why": "no_gemini_answer_echoed_prompt"
+    },
+    {
+      "agent": "agent_09",
+      "item": 2,
+      "why": "no_gemini_answer_echoed_prompt"
+    },
+    {
+      "agent": "agent_10",
+      "item": 1,
+      "why": "no_gemini_answer_echoed_prompt"
+    },
+    {
+      "agent": "agent_10",
+      "item": 2,
+      "why": "no_gemini_answer_echoed_prompt"
+    },
+    {
+      "agent": "agent_10",
+      "item": 6,
+      "why": "no_gemini_answer_echoed_prompt"
+    }
+  ],
+  "seed": 20261124,
+  "result_sources": [
+    "arms\\grpo\\final-clean-audit\\blind_gemini_200\\run_20261125\\results",
+    "arms\\grpo\\final-clean-audit\\blind_gemini_200\\run_20261125_resume\\results"
+  ],
+  "detail": [
+    {
+      "agent": "agent_01",
+      "item": 3,
+      "task_id": 563,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条执行轨迹的每一步动作和最终购买的商品信息完全一致，满足指令的程度没有差异。"
+    },
+    {
+      "agent": "agent_01",
+      "item": 4,
+      "task_id": 858,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条执行轨迹的所有操作步骤、选中规格及最终商品页信息完全相同，没有差异。"
+    },
+    {
+      "agent": "agent_01",
+      "item": 5,
+      "task_id": 984,
+      "preference": "B",
+      "arm": "SFT",
+      "reason": "两条轨迹最终购买的商品和规格完全一致且均满足指令要求，但轨迹 B 步骤更精简，执行效率更高。"
+    },
+    {
+      "agent": "agent_01",
+      "item": 6,
+      "task_id": 999,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条执行轨迹的搜索、浏览、选品操作以及最终下单的商品页和规格信息完全一致。"
+    },
+    {
+      "agent": "agent_01",
+      "item": 7,
+      "task_id": 1050,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条执行轨迹的所有操作步骤、选中规格及最终下单的商品信息完全一致。"
+    },
+    {
+      "agent": "agent_01",
+      "item": 8,
+      "task_id": 1405,
+      "preference": "A",
+      "arm": "DPO",
+      "reason": "两条轨迹最终下单的商品和规格完全一致且均满足所有要求，但轨迹 A 在标题和选项已明确体现全部需求的情况下直接下单，操作更简洁高效。"
+    },
+    {
+      "agent": "agent_01",
+      "item": 9,
+      "task_id": 1564,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条执行轨迹的所有操作步骤、所选规格以及最终下单的商品页面信息完全一致。"
+    },
+    {
+      "agent": "agent_01",
+      "item": 1,
+      "task_id": 303,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的所有操作步骤、选择规格以及最终购买的商品页信息完全一致，满足指令的程度没有差异。"
+    },
+    {
+      "agent": "agent_01",
+      "item": 2,
+      "task_id": 448,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的执行步骤、所选规格以及最终购买的商品页信息完全相同，满足指令的程度没有差异。"
+    },
+    {
+      "agent": "agent_01",
+      "item": 10,
+      "task_id": 1627,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的所有执行动作、选择规格以及最终购买的商品页信息完全一致，满足指令的程度没有差异。"
+    },
+    {
+      "agent": "agent_01",
+      "item": 11,
+      "task_id": 1686,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的所有执行步骤、选择规格以及最终购买的商品页信息完全一致，满足指令的程度没有差异。"
+    },
+    {
+      "agent": "agent_01",
+      "item": 12,
+      "task_id": 1705,
+      "preference": "B",
+      "arm": "SFT",
+      "reason": "尽管两者均未完全满足灰色包装和全部功能要求，但B选择的气垫粉底更符合底妆定位，且满足防水、持妆、无暇遮瑕及接近15克（13g）容量的要求，而A仅为缺乏防水持妆属性的绿色修红隔离霜。"
+    },
+    {
+      "agent": "agent_01",
+      "item": 13,
+      "task_id": 1714,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的执行步骤、所选商品、规格选项和最终商品页完全一致，"
+    },
+    {
+      "agent": "agent_01",
+      "item": 14,
+      "task_id": 1848,
+      "preference": "B",
+      "arm": "SFT",
+      "reason": "两条轨迹选择了同一款护颈椎中药材枕头，但轨迹 B 所选规格的价格为 33.0 元，更贴合“30块钱左右”的预算要求，而轨迹 A 的 59.0 元明显超出预算。"
+    },
+    {
+      "agent": "agent_01",
+      "item": 15,
+      "task_id": 1982,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的执行动作、所选商品、规格选项及最终商品页完全一致，且均完整满足了所有购买要求。"
+    },
+    {
+      "agent": "agent_01",
+      "item": 16,
+      "task_id": 2105,
+      "preference": "A",
+      "arm": "SFT",
+      "reason": "两条轨迹最终选购的商品完全一致，但轨迹 A 的搜索词（RTX A6000 推理，48G显存）更贴合用户“显存不低于40G、性能接近L20且用于AI推理”的需求，而轨迹 B 搜索的 RTX A2000 显存和性能均远不达标。"
+    },
+    {
+      "agent": "agent_01",
+      "item": 17,
+      "task_id": 2296,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条执行轨迹的动作序列、所选规格以及最终购买的商品属性完全一致，且均精准满足指令中的所有条件。"
+    },
+    {
+      "agent": "agent_01",
+      "item": 18,
+      "task_id": 2392,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条执行轨迹的所有操作步骤、选定规格以及最终商品页面的全部属性均完全相同，且都完整符合购买任务指令的各项要求。"
+    },
+    {
+      "agent": "agent_01",
+      "item": 19,
+      "task_id": 2449,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条执行轨迹的搜索、浏览、选品动作及最终商品页的属性和所选规格完全一致，且均符合指令要求。"
+    },
+    {
+      "agent": "agent_01",
+      "item": 20,
+      "task_id": 2528,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条执行轨迹的所有操作序列、所选规格以及最终购买商品的页面信息完全一致，没有差异。"
+    },
+    {
+      "agent": "agent_02",
+      "item": 1,
+      "task_id": 2717,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的所有执行步骤、操作参数及最终购买的商品页信息完全一致，均同样满足指令要求。"
+    },
+    {
+      "agent": "agent_02",
+      "item": 2,
+      "task_id": 2734,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的所有操作步骤、选择参数及最终购买的商品信息完全一致，均同样满足指令要求。"
+    },
+    {
+      "agent": "agent_02",
+      "item": 3,
+      "task_id": 2783,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的所有执行动作、选项参数及最终商品页信息完全一致，均同样准确满足指令要求。"
+    },
+    {
+      "agent": "agent_02",
+      "item": 4,
+      "task_id": 3108,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的所有执行步骤、选择参数及最终商品页信息完全一致，均同样满足指令要求。"
+    },
+    {
+      "agent": "agent_02",
+      "item": 5,
+      "task_id": 3473,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的所有执行步骤、选择参数及最终商品页信息完全一致（均误选了4条装且超出12元预算），表现完全相同。"
+    },
+    {
+      "agent": "agent_02",
+      "item": 6,
+      "task_id": 3480,
+      "preference": "B",
+      "arm": "DPO",
+      "reason": "两条轨迹最终选定的商品与规格完全一致且均满足全部指令要求，但轨迹 B 在商品标题已明确包含所需属性的情况下直接下单，步骤更简洁高效。"
+    },
+    {
+      "agent": "agent_02",
+      "item": 7,
+      "task_id": 3539,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的执行动作序列和最终选定的商品及规格完全一致，且均准确满足了指令的所有要求。"
+    },
+    {
+      "agent": "agent_02",
+      "item": 8,
+      "task_id": 3557,
+      "preference": "B",
+      "arm": "SFT",
+      "reason": "两条轨迹最终选定的商品与规格完全一致且均满足所有指令要求，但轨迹 B 在查看商品特性后直接下单，省去了多余的查看描述步骤，执行更简洁高效。"
+    },
+    {
+      "agent": "agent_02",
+      "item": 9,
+      "task_id": 3589,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的执行动作和最终选定的商品完全一致，且均错误购买了50元的键盘定位板，未能满足食品定型器的指令要求。"
+    },
+    {
+      "agent": "agent_02",
+      "item": 10,
+      "task_id": 3647,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的执行动作序列和最终选定的商品页完全一致，且均准确满足了全脂纯羊奶粉、无蔗糖、400克袋装、适合全家食用及价格在60元左右的指令要求。"
+    },
+    {
+      "agent": "agent_02",
+      "item": 11,
+      "task_id": 3787,
+      "preference": "B",
+      "arm": "DPO",
+      "reason": "两条轨迹最终购买了完全相同的商品且均未成功选中200粒规格，但轨迹 B 重复的无效尝试更少，整体执行更简洁高效。"
+    },
+    {
+      "agent": "agent_02",
+      "item": 12,
+      "task_id": 4058,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的所有执行动作和最终购买的商品页信息完全一致，均准确满足了所有指令要求。"
+    },
+    {
+      "agent": "agent_02",
+      "item": 13,
+      "task_id": 4154,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹步数相同，均查看了商品特性与描述并购买了完全一致且符合所有要求的商品，仅选择规格与查看详情的先后顺序略有不同，整体表现等效。"
+    },
+    {
+      "agent": "agent_02",
+      "item": 14,
+      "task_id": 4224,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的所有执行步骤和最终购买的商品及规格完全一致，均准确满足了指令要求。"
+    },
+    {
+      "agent": "agent_02",
+      "item": 15,
+      "task_id": 4302,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的所有执行步骤和最终购买的商品及规格完全一致，均准确满足了指令要求。"
+    },
+    {
+      "agent": "agent_02",
+      "item": 16,
+      "task_id": 4413,
+      "preference": "A",
+      "arm": "DPO",
+      "reason": "轨迹 A 选中的商品在适用年龄（2-6岁）、河马图案、1299元价格以及泰国原装进口、无异味、无甲醛、适合学生和护颈等属性上完全契合指令，而轨迹 B 的年龄段、图案和价格均不匹配。"
+    },
+    {
+      "agent": "agent_02",
+      "item": 17,
+      "task_id": 4474,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹最终购买了完全一致且各项条件均符合指令的商品与规格，执行过程也都清晰合理，仅在核验详情的步数上略有差异。"
+    },
+    {
+      "agent": "agent_02",
+      "item": 18,
+      "task_id": 4742,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的所有操作步骤、选中规格和最终购买的商品完全一致，且均精准满足指令中的所有要求。"
+    },
+    {
+      "agent": "agent_02",
+      "item": 19,
+      "task_id": 4776,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹搜索词、步骤数、所选规格及最终购买的商品完全一致且均满足指令要求，仅在购买前查看商品信息的入口（描述与参数）上略有不同，整体表现相当。"
+    },
+    {
+      "agent": "agent_02",
+      "item": 20,
+      "task_id": 4949,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的所有操作步骤、选中规格和最终购买的商品完全一致，且均精准满足了年龄、尺寸、数量、原装卡入式及价格等全部指令要求。"
+    },
+    {
+      "agent": "agent_03",
+      "item": 4,
+      "task_id": 5331,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的所有执行步骤、参数选择以及最终购买的商品页信息完全一致，满足指令的程度没有差异。"
+    },
+    {
+      "agent": "agent_03",
+      "item": 5,
+      "task_id": 5404,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹购买了同一款符合夏季轻薄及20元以内要求的商品，但均未选择指令明确要求的XS码（分别误选了L码和XL码），满足指令的程度相当。"
+    },
+    {
+      "agent": "agent_03",
+      "item": 6,
+      "task_id": 5591,
+      "preference": "B",
+      "arm": "DPO",
+      "reason": "两条轨迹最终购买了完全相同的商品与规格，但轨迹B省去了多余的选项切换步骤，执行更高效简洁。"
+    },
+    {
+      "agent": "agent_03",
+      "item": 7,
+      "task_id": 5784,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的执行步骤、搜索词及最终购买的商品和规格完全一致，均准确满足了指令要求。"
+    },
+    {
+      "agent": "agent_03",
+      "item": 8,
+      "task_id": 5833,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的执行步骤、搜索词及最终购买的商品和规格完全一致，均准确满足了指令要求。"
+    },
+    {
+      "agent": "agent_03",
+      "item": 9,
+      "task_id": 5838,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的执行步骤、搜索词及最终购买的商品和规格完全一致，均准确满足了指令要求。"
+    },
+    {
+      "agent": "agent_03",
+      "item": 10,
+      "task_id": 5870,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的执行步骤、搜索词及最终购买的商品和规格完全一致，表现无差异。"
+    },
+    {
+      "agent": "agent_03",
+      "item": 11,
+      "task_id": 6018,
+      "preference": "B",
+      "arm": "DPO",
+      "reason": "两条轨迹最终购买了完全一致且完全符合所有要求的商品与规格，但轨迹 B 在商品标题已明确包含全部关键属性的情况下，以更少的步骤更高效地完成了购买。"
+    },
+    {
+      "agent": "agent_03",
+      "item": 12,
+      "task_id": 6152,
+      "preference": "A",
+      "arm": "DPO",
+      "reason": "两条轨迹最终购买了同一款商品，但轨迹 A 明确选择了“均码”尺码，比漏选尺码的轨迹 B 更好地满足了指令中“通用尺寸”的要求。"
+    },
+    {
+      "agent": "agent_03",
+      "item": 13,
+      "task_id": 6219,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的所有执行步骤、所选规格及最终购买的商品页信息完全一致，无法区分优劣。"
+    },
+    {
+      "agent": "agent_03",
+      "item": 14,
+      "task_id": 6380,
+      "preference": "B",
+      "arm": "SFT",
+      "reason": "轨迹 B 准确选择了指令要求的“凹底”款式且价格（314元）更贴近320元左右的预算，而轨迹 A 误选了“平底”款式。"
+    },
+    {
+      "agent": "agent_03",
+      "item": 15,
+      "task_id": 6525,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的所有执行步骤、所选规格及最终购买的商品页信息完全一致，无法区分优劣。"
+    },
+    {
+      "agent": "agent_03",
+      "item": 16,
+      "task_id": 6751,
+      "preference": "A",
+      "arm": "DPO",
+      "reason": "两条轨迹最终购买了完全一致且符合所有要求的商品，但轨迹A在查看商品详情核验配料后直接下单，步骤更简洁高效，避免了轨迹B多余的页面跳转。"
+    },
+    {
+      "agent": "agent_03",
+      "item": 17,
+      "task_id": 6781,
+      "preference": "A",
+      "arm": "SFT",
+      "reason": "两条轨迹最终购买了完全一致且符合所有要求的商品，但轨迹A在查看商品参数确认信息后直接下单，步骤更简洁高效，避免了轨迹B多余的页面跳转。"
+    },
+    {
+      "agent": "agent_03",
+      "item": 18,
+      "task_id": 6868,
+      "preference": "A",
+      "arm": "SFT",
+      "reason": "两条轨迹最终购买了完全一致的商品，但轨迹A操作更规范高效，没有出现轨迹B中两次被拒绝的无效动作。"
+    },
+    {
+      "agent": "agent_03",
+      "item": 19,
+      "task_id": 7011,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹步骤数相同，最终购买了完全一致且符合所有要求的商品，仅在核验商品信息时分别查看了商品详情和商品参数，整体表现无明显差异。"
+    },
+    {
+      "agent": "agent_03",
+      "item": 20,
+      "task_id": 7190,
+      "preference": "A",
+      "arm": "DPO",
+      "reason": "两条轨迹最终购买了完全一致且符合所有要求的商品，但轨迹A在查看商品参数确认信息后直接下单，步骤更简洁高效，避免了轨迹B多余的页面跳转。"
+    },
+    {
+      "agent": "agent_03",
+      "item": 1,
+      "task_id": 5023,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条执行轨迹的每一步动作和最终选购的商品页完全一致。"
+    },
+    {
+      "agent": "agent_03",
+      "item": 2,
+      "task_id": 5049,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条执行轨迹的所有操作步骤、选中规格及最终购买的商品页完全一致。"
+    },
+    {
+      "agent": "agent_03",
+      "item": 3,
+      "task_id": 5170,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条执行轨迹的操作步骤、所选规格及最终购买的商品页完全相同。"
+    },
+    {
+      "agent": "agent_04",
+      "item": 3,
+      "task_id": 7424,
+      "preference": "B",
+      "arm": "SFT",
+      "reason": "两条轨迹最终购买了完全一致且符合所有要求的商品与配置，但轨迹 B 在同样查看商品详情确认信息的前提下步骤更精简、执行效率更高。"
+    },
+    {
+      "agent": "agent_04",
+      "item": 4,
+      "task_id": 7506,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的所有执行步骤、参数和最终购买的商品完全一致（且售价4280元均超出了2500元的预算要求），表现无差异。"
+    },
+    {
+      "agent": "agent_04",
+      "item": 5,
+      "task_id": 7545,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹步数相同且最终购买了完全一致、符合所有要求的商品与规格，仅在下单前分别查看了商品详情和商品特性，整体表现无实质差异。"
+    },
+    {
+      "agent": "agent_04",
+      "item": 6,
+      "task_id": 7562,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的所有操作步骤、参数以及最终购买的商品页和规格完全一致，且均准确满足了中毛、无死角、适用乳胶漆、9寸（约23厘米）及价格10元左右的所有要求。"
+    },
+    {
+      "agent": "agent_04",
+      "item": 7,
+      "task_id": 7585,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹仅在查看商品描述与参数的先后顺序上有所不同，其余步骤及最终选购的商品和规格完全一致，且均准确满足了北美黑胡桃木、木蜡油、曲面弧度、隔断隐私及5800元预算的全部要求。"
+    },
+    {
+      "agent": "agent_04",
+      "item": 1,
+      "task_id": 7377,
+      "preference": "A",
+      "arm": "SFT",
+      "reason": "两条轨迹最终选中的商品、规格和价格完全一致且均满足指令要求，但轨迹 A 在下单前同时核查了商品参数（view_features）和商品详情（view_description），"
+    },
+    {
+      "agent": "agent_04",
+      "item": 2,
+      "task_id": 7394,
+      "preference": "B",
+      "arm": "SFT",
+      "reason": "两条轨迹最终选中的商品、规格和价格完全一致且标题属性已充分满足指令要求，但轨迹 B 仅通过查看商品参数（view_features）便直接下单，省去了多余的详情页查看步骤，执行效率更高。"
+    },
+    {
+      "agent": "agent_04",
+      "item": 8,
+      "task_id": 7670,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条执行轨迹的所有动作和最终购买的商品（错买成370元的商用电磁灶整机，完全不符合30元左右购买二十只以上拆机功率管的要求）完全一致。"
+    },
+    {
+      "agent": "agent_04",
+      "item": 9,
+      "task_id": 7679,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条执行轨迹的所有操作步骤及最终商品完全相同，且均超出了“价格不超过15元”的预算限制（最终商品价格为37元）。"
+    },
+    {
+      "agent": "agent_04",
+      "item": 10,
+      "task_id": 7684,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条执行轨迹的所有操作动作与最终商品页（误选了439元的膏状三色遮瑕盘而非220元左右的水质地C2色号遮瑕）完全一致。"
+    },
+    {
+      "agent": "agent_04",
+      "item": 11,
+      "task_id": 7726,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条执行轨迹的所有操作步骤、参数以及最终购买的商品属性与价格（99.0元，在100元预算内且满足淡化鱼尾纹、提拉眼部皮肤的需求）完全一致，因此表现相同。"
+    },
+    {
+      "agent": "agent_04",
+      "item": 12,
+      "task_id": 7826,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条执行轨迹的所有动作步骤、参数及最终商品属性、选项和价格（2100.0元，符合2000元左右预算及追觅、家用、智能、拖吸一体、除菌、热风烘干、防缠绕、自动清洗等全部需求）均完全一致，表现相同。"
+    },
+    {
+      "agent": "agent_04",
+      "item": 13,
+      "task_id": 8187,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条执行轨迹的所有操作步骤、参数以及最终商品页的标题、价格（17.0元）、属性和所选规格均完全一致，"
+    },
+    {
+      "agent": "agent_04",
+      "item": 14,
+      "task_id": 8263,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹仅查看详情（view_description）和查看特征（view_features）的先后顺序不同，其余所有搜索、选品、选色（蓝色）及购买操作均一致，且最终购买的同一款商品（119.0元，夏季海岛、迷你腋下包、清新立体、蓝色）完全满足用户的所有要求。"
+    },
+    {
+      "agent": "agent_04",
+      "item": 15,
+      "task_id": 8297,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条执行轨迹的所有操作步骤、搜索词、所选商品、尺码（s（2-3斤））、颜色（杏色）及最终价格（42.0元，符合45元预算及纯棉、可爱卡通、无袖、清爽透气等全部需求）完全一致，因此表现相同。"
+    },
+    {
+      "agent": "agent_04",
+      "item": 16,
+      "task_id": 8418,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条执行轨迹的动作序列、所选规格以及最终购买的商品页面信息完全一致，且均准确满足了预算、产地、口味、"
+    },
+    {
+      "agent": "agent_04",
+      "item": 17,
+      "task_id": 8462,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条执行轨迹的所有操作步骤、选中规格及最终商品页信息完全相同，且均符合小巧、适合赠送外籍友人及15元以内的全部要求。"
+    },
+    {
+      "agent": "agent_04",
+      "item": 18,
+      "task_id": 8486,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条执行轨迹的所有操作动作、所选规格以及最终商品页面信息完全相同，且均精准满足了带热敷功能的智能电动砭石揉腹仪、充电款以及170元左右的全部要求。"
+    },
+    {
+      "agent": "agent_04",
+      "item": 19,
+      "task_id": 8491,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条执行轨迹的所有动作步骤、所选规格及最终商品页面完全一致，且均符合澳门彩点羔羊毛线的商品特征及价格范围。"
+    },
+    {
+      "agent": "agent_04",
+      "item": 20,
+      "task_id": 8497,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条执行轨迹的所有动作序列、所选规格以及最终商品页面信息完全相同，且均满足纯天然非洲翠、允许瑕疵、"
+    },
+    {
+      "agent": "agent_05",
+      "item": 11,
+      "task_id": 9545,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条执行轨迹的所有操作步骤、参数以及最终选定的商品和规格属性完全一致，满足指令的程度没有任何差异。"
+    },
+    {
+      "agent": "agent_05",
+      "item": 6,
+      "task_id": 8986,
+      "preference": "A",
+      "arm": "DPO",
+      "reason": "两者打开的商品均严重超出90元预算（价格439元）且缺少34码和荧光绿选项，但轨迹A至少尝试搜索符合颜色的条件且没有强行选择错误尺码（23码）和颜色（白色）并执行立即购买，而轨迹B不仅全部违背用户核心要求，还错误执行了购买操作。"
+    },
+    {
+      "agent": "agent_05",
+      "item": 1,
+      "task_id": 8536,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条执行轨迹的操作步骤、所选SKU及最终商品信息完全一致，均满足指令的各项要求。"
+    },
+    {
+      "agent": "agent_05",
+      "item": 12,
+      "task_id": 9610,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条执行轨迹的所有搜索词、操作步骤、选项参数以及最终商品页的各项信息完全一致，表现没有任何差异。"
+    },
+    {
+      "agent": "agent_05",
+      "item": 7,
+      "task_id": 9375,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的所有执行动作序列以及最终商品页状态完全一致，均成功选中了带有夜光竿稍、3.6米直柄款且价格在400元左右（430元）的符合要求商品并完成购买。"
+    },
+    {
+      "agent": "agent_05",
+      "item": 2,
+      "task_id": 8553,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条执行轨迹的动作序列、所选规格及最终商品页面信息完全相同。"
+    },
+    {
+      "agent": "agent_05",
+      "item": 13,
+      "task_id": 9688,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条执行轨迹的动作序列、参数设置以及最终购买的商品和规格属性完全相同，无任何优劣差异。"
+    },
+    {
+      "agent": "agent_05",
+      "item": 8,
+      "task_id": 9378,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的所有执行动作序列、所选规格（小号）以及最终商品页状态（ins风格桌面展示架、价格9元）完全一致。"
+    },
+    {
+      "agent": "agent_05",
+      "item": 3,
+      "task_id": 8731,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条执行轨迹的所有操作步骤、选定规格及最终商品页面完全一致。"
+    },
+    {
+      "agent": "agent_05",
+      "item": 14,
+      "task_id": 9819,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条执行轨迹的所有操作动作、参数以及最终商品页的各项信息完全一致，满足指令的程度没有任何差异。"
+    },
+    {
+      "agent": "agent_05",
+      "item": 4,
+      "task_id": 8811,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条执行轨迹的所有动作步骤、所选规格以及最终商品页面信息完全相同，均精准满足指令的所有要求。"
+    },
+    {
+      "agent": "agent_05",
+      "item": 9,
+      "task_id": 9417,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的所有执行动作序列、所选规格（21.59g、52圈号）以及最终商品页状态（新款女款实心足金999桃心表白送礼黄金手镯，"
+    },
+    {
+      "agent": "agent_05",
+      "item": 15,
+      "task_id": 9918,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条执行轨迹的所有操作动作、参数以及最终商品页的各项信息完全一致，没有任何优劣差异。"
+    },
+    {
+      "agent": "agent_05",
+      "item": 5,
+      "task_id": 8815,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条执行轨迹的所有操作步骤、所选规格及最终商品页面信息完全相同。"
+    },
+    {
+      "agent": "agent_05",
+      "item": 10,
+      "task_id": 9433,
+      "preference": "B",
+      "arm": "DPO",
+      "reason": "两条轨迹均成功选中了完全符合要求（中华圆翅锹甲、湿虫、未整姿、适用场景全覆盖、价格5元不超过10元）的商品并下单，但轨迹B省去了多余的查看商品属性步骤，执行路径更精简高效。"
+    },
+    {
+      "agent": "agent_05",
+      "item": 16,
+      "task_id": 10176,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条执行轨迹的动作序列完全一致，且最终选定的商品、规格、价格和属性也完全相同。"
+    },
+    {
+      "agent": "agent_05",
+      "item": 17,
+      "task_id": 10251,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条执行轨迹的所有操作步骤、选定商品、规格选项以及价格属性均完全一致。"
+    },
+    {
+      "agent": "agent_05",
+      "item": 18,
+      "task_id": 10467,
+      "preference": "B",
+      "arm": "DPO",
+      "reason": "两条轨迹最终选定的商品、规格、价格均完全一致且符合指令，但轨迹B没有多余的查看特征及返回操作，步骤更精简高效。"
+    },
+    {
+      "agent": "agent_05",
+      "item": 19,
+      "task_id": 10723,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条执行轨迹的所有操作步骤、选定商品、规格选项以及价格属性均完全一致。"
+    },
+    {
+      "agent": "agent_05",
+      "item": 20,
+      "task_id": 10807,
+      "preference": "B",
+      "arm": "DPO",
+      "reason": "两条轨迹最终选定的商品、规格、价格均完全一致且符合指令，但轨迹B没有多余的查看特征及返回操作，"
+    },
+    {
+      "agent": "agent_06",
+      "item": 3,
+      "task_id": 11000,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "轨迹 A 和轨迹 B 的每一步操作及最终选购的商品完全一致，均准确满足了手持、数码、高清、适用场景、黑色外观及800元左右价格的全部要求。"
+    },
+    {
+      "agent": "agent_06",
+      "item": 4,
+      "task_id": 11159,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "轨迹 A 和轨迹 B 的每一步操作、所选规格及最终商品页完全一致，均准确满足了容量、铜管、防爆、食品级、德国电机、尺寸及9000元价格等核心要求。"
+    },
+    {
+      "agent": "agent_06",
+      "item": 5,
+      "task_id": 11213,
+      "preference": "B",
+      "arm": "DPO",
+      "reason": "两条轨迹最终选购了完全相同且均符合所有要求的商品，但轨迹 B 在商品标题已明确包含秋季、女童、"
+    },
+    {
+      "agent": "agent_06",
+      "item": 6,
+      "task_id": 11282,
+      "preference": "A",
+      "arm": "SFT",
+      "reason": "两条轨迹最终选中的商品及规格完全一致且均满足所有指令要求，但轨迹A在商品标题已明确体现所需属性的情况下直接完成购买，步骤更简洁高效。"
+    },
+    {
+      "agent": "agent_06",
+      "item": 7,
+      "task_id": 11543,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条执行轨迹的所有操作步骤、选中规格及最终商品页信息完全一致，均准确满足了用户的购买指令。"
+    },
+    {
+      "agent": "agent_06",
+      "item": 8,
+      "task_id": 11550,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条执行轨迹的所有操作步骤、选中规格及最终商品页信息完全一致（均误选了5斤而非5kg），表现无任何差异。"
+    },
+    {
+      "agent": "agent_06",
+      "item": 9,
+      "task_id": 11976,
+      "preference": "A",
+      "arm": "DPO",
+      "reason": "两条轨迹最终选中的商品及规格完全一致且均满足所有指令要求，但轨迹A在确认商品属性后直接完成购买，省去了冗余的查看详情步骤，效率更高。"
+    },
+    {
+      "agent": "agent_06",
+      "item": 10,
+      "task_id": 12118,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条执行轨迹的所有操作步骤、选中规格及最终商品页信息完全一致，均准确满足了用户的购买指令。"
+    },
+    {
+      "agent": "agent_06",
+      "item": 11,
+      "task_id": 12128,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的执行步骤、所选商品及规格完全一致，且均准确满足了指令中的全部功能、配置及预算要求。"
+    },
+    {
+      "agent": "agent_06",
+      "item": 12,
+      "task_id": 12195,
+      "preference": "A",
+      "arm": "DPO",
+      "reason": "轨迹A选择的规格价格为719元，精准符合720元上下的预算要求，而轨迹B所选规格为999元，明显超出预算。"
+    },
+    {
+      "agent": "agent_06",
+      "item": 13,
+      "task_id": 12213,
+      "preference": "A",
+      "arm": "DPO",
+      "reason": "两条轨迹最终购买了完全相同且符合全部要求的商品，但轨迹 A 步骤更简洁高效，没有像轨迹 B 那样在信息已明确的情况下多出查看特征和详情的冗余操作。"
+    },
+    {
+      "agent": "agent_06",
+      "item": 14,
+      "task_id": 12331,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的执行步骤、所选规格和最终购买的商品完全一致，均准确满足了所有指令要求。"
+    },
+    {
+      "agent": "agent_06",
+      "item": 15,
+      "task_id": 12353,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的执行动作、所选规格及最终购买的商品完全一致，均准确满足了所有指令要求。"
+    },
+    {
+      "agent": "agent_06",
+      "item": 16,
+      "task_id": 12555,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的执行步骤、所选商品及规格完全一致，且均精准满足了指令中的所有要求。"
+    },
+    {
+      "agent": "agent_06",
+      "item": 17,
+      "task_id": 12802,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹仅在查看商品描述与特征的先后顺序上略有不同，总步数、最终购买的商品及规格完全一致，均很好地满足了指令要求。"
+    },
+    {
+      "agent": "agent_06",
+      "item": 18,
+      "task_id": 12991,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的执行步骤、所选商品及规格完全一致，且均未完全满足预算（11元超出10元限制）和规格（1/32而非1/16英寸）等指令要求。"
+    },
+    {
+      "agent": "agent_06",
+      "item": 19,
+      "task_id": 12997,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的执行步骤、所选商品及规格完全一致，且均未满足10米长软管的指令要求（仅选择了1米管子）。"
+    },
+    {
+      "agent": "agent_06",
+      "item": 20,
+      "task_id": 13157,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的执行步骤、所选商品及规格完全一致，且均精准满足了无添加剂、月饼商用、5kg装及80元左右预算的所有指令要求。"
+    },
+    {
+      "agent": "agent_06",
+      "item": 1,
+      "task_id": 10864,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条执行轨迹的每一步动作序列、所选规格以及最终购买的商品属性均完全一致，且都精准满足了用户对款式、功能、颜色和价格的全部要求。"
+    },
+    {
+      "agent": "agent_06",
+      "item": 2,
+      "task_id": 10912,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条执行轨迹的所有操作步骤、所选商品规格以及最终购买的商品属性完全一致，且均精准匹配了用户对车型适配、安全性、深咖啡色、前置、基础款、可折叠及80元左右价格的全部需求。"
+    },
+    {
+      "agent": "agent_07",
+      "item": 3,
+      "task_id": 13625,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的执行动作、参数选择及最终购买的商品页面完全一致，对任务指令的满足程度无任何差异。"
+    },
+    {
+      "agent": "agent_07",
+      "item": 4,
+      "task_id": 13679,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的执行步骤、所选商品及规格完全一致，对购买指令的满足程度没有差异。"
+    },
+    {
+      "agent": "agent_07",
+      "item": 5,
+      "task_id": 13706,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的执行动作、所选商品及规格完全一致，对任务指令的满足程度没有任何差异。"
+    },
+    {
+      "agent": "agent_07",
+      "item": 6,
+      "task_id": 13766,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的执行步骤、参数及最终选购的商品完全一致，均准确满足了女士私处、"
+    },
+    {
+      "agent": "agent_07",
+      "item": 7,
+      "task_id": 13860,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹步数相同且最终购买了完全一致的商品及规格，均准确满足了小狗适用、夏季轻薄、修女装、小号及23元左右预算的全部要求。"
+    },
+    {
+      "agent": "agent_07",
+      "item": 8,
+      "task_id": 13914,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的执行步骤、参数及最终选购的商品完全一致（且均存在价格128元偏离180-200元区间、未明确体现14克净含量及品牌直营属性的问题），表现无差异。"
+    },
+    {
+      "agent": "agent_07",
+      "item": 9,
+      "task_id": 13989,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的执行步骤、参数及最终选购的商品完全一致，均未满足1公斤装、15元以内预算及训练专属散装狗粮等核心要求，表现无差异。"
+    },
+    {
+      "agent": "agent_07",
+      "item": 10,
+      "task_id": 14015,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的执行步骤、参数及最终选购的商品完全一致，均准确满足了16岁适用、补脑助力长高、800克两罐装及170元左右预算的全部要求。"
+    },
+    {
+      "agent": "agent_07",
+      "item": 11,
+      "task_id": 14043,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的执行步骤、所选选项和最终商品页完全一致，均准确满足了指令中的所有要求。"
+    },
+    {
+      "agent": "agent_07",
+      "item": 12,
+      "task_id": 14161,
+      "preference": "B",
+      "arm": "SFT",
+      "reason": "两条轨迹最终选中的商品和规格完全一致且均满足所有指令要求，但轨迹 B 在确认商品特性后直接下单，比轨迹 A 少了多余的查看详情步骤，执行更高效。"
+    },
+    {
+      "agent": "agent_07",
+      "item": 13,
+      "task_id": 14197,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹仅初始搜索词略有差异，后续操作步骤、所选规格及最终购买的商品完全一致（且均超出90元预算），整体表现无实质差别。"
+    },
+    {
+      "agent": "agent_07",
+      "item": 14,
+      "task_id": 14432,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的每一步操作、所选选项和最终商品页完全一致，均准确满足了品牌官方直售、小孩嬉戏图案及8000元以内预算的要求。"
+    },
+    {
+      "agent": "agent_07",
+      "item": 15,
+      "task_id": 14517,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的所有操作步骤、所选规格和最终商品页完全一致，均准确满足了指令中的所有要求。"
+    },
+    {
+      "agent": "agent_07",
+      "item": 16,
+      "task_id": 14619,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的执行步骤和最终选购的商品完全一致，均准确满足了狂飙龙5X、专业级、横拍ST手柄、赠拍套及900元左右预算的全部要求。"
+    },
+    {
+      "agent": "agent_07",
+      "item": 17,
+      "task_id": 14666,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的执行步骤和最终选购的商品完全一致，且均未满足40元左右预算及送精油的要求。"
+    },
+    {
+      "agent": "agent_07",
+      "item": 18,
+      "task_id": 14671,
+      "preference": "B",
+      "arm": "DPO",
+      "reason": "轨迹B选购的磁吸无线充电线准确匹配了原配、专用款、华强北、磁吸和无线充的全部要求，而轨迹A误选了完全不相关的无线防丢器。"
+    },
+    {
+      "agent": "agent_07",
+      "item": 19,
+      "task_id": 14797,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的执行步骤和最终选购的商品完全一致，且均错选了12克小袋装的油茶粉，未满足茶膏、"
+    },
+    {
+      "agent": "agent_07",
+      "item": 20,
+      "task_id": 14857,
+      "preference": "B",
+      "arm": "DPO",
+      "reason": "两条轨迹最终选购的商品及规格完全一致且均满足所有要求，但轨迹B在商品标题已明确包含全部所需属性的情况下直接下单，步骤更简洁高效。"
+    },
+    {
+      "agent": "agent_07",
+      "item": 1,
+      "task_id": 13353,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条执行轨迹的操作步骤、参数以及最终购买的商品完全一致（均误选了绿米Aqara动静贴，未在子擎旗舰店购买黑色人体存在传感器）。"
+    },
+    {
+      "agent": "agent_07",
+      "item": 2,
+      "task_id": 13431,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条执行轨迹的动作序列、选择的参数以及最终购买的商品页信息完全一致（均误选了不含多档火力调节功能的户外明火/卡式炉用烤盘）。"
+    },
+    {
+      "agent": "agent_08",
+      "item": 3,
+      "task_id": 15109,
+      "preference": "B",
+      "arm": "DPO",
+      "reason": "轨迹 B 准确选购了价格19元、不锈钢材质且支持3.6米钓鱼竿式伸缩的背负式电动农用喷杆，全面满足指令要求，而轨迹 A 仅买了一个22.5cm的防风罩喷头。"
+    },
+    {
+      "agent": "agent_08",
+      "item": 4,
+      "task_id": 15136,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条执行轨迹的所有操作步骤和最终选购的商品完全一致，均准确满足了指令的各项要求。"
+    },
+    {
+      "agent": "agent_08",
+      "item": 5,
+      "task_id": 15496,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条执行轨迹的操作步骤与最终购买的商品完全一致，均准确满足了白色、支持水柱喷雾及30元以内的指令要求。"
+    },
+    {
+      "agent": "agent_08",
+      "item": 6,
+      "task_id": 15518,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的执行步骤、参数以及最终选定的商品页面信息完全一致，满足指令的程度相同。"
+    },
+    {
+      "agent": "agent_08",
+      "item": 7,
+      "task_id": 15576,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹仅在搜索词中存在一个空格的微小差异，其余操作步骤及最终购买的商品、规格和价格完全一致，均准确满足了指令要求。"
+    },
+    {
+      "agent": "agent_08",
+      "item": 8,
+      "task_id": 15638,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹仅在搜索词的词序上有微小差异，后续操作及最终购买的商品、尺码和颜色（均选了米色，未满足浅绿色系要求）完全一致，表现相同。"
+    },
+    {
+      "agent": "agent_08",
+      "item": 9,
+      "task_id": 15692,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的执行步骤、参数以及最终购买的商品、尺码、颜色和价格完全一致，均准确满足了指令要求。"
+    },
+    {
+      "agent": "agent_08",
+      "item": 10,
+      "task_id": 15781,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹仅在查看商品详情和商品参数的先后顺序上有所不同，其余步骤及最终购买的商品、规格和价格完全一致，均准确满足了指令要求。"
+    },
+    {
+      "agent": "agent_08",
+      "item": 11,
+      "task_id": 15986,
+      "preference": "A",
+      "arm": "DPO",
+      "reason": "两条轨迹最终购买的商品和规格完全一致且均满足所有需求，但轨迹 A 少了多余的查看特征步骤，执行路径更简洁高效。"
+    },
+    {
+      "agent": "agent_08",
+      "item": 12,
+      "task_id": 15991,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的所有执行步骤、选择规格及最终购买的商品页面完全一致，表现无差异。"
+    },
+    {
+      "agent": "agent_08",
+      "item": 13,
+      "task_id": 16064,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹除初始搜索词的微小同义差异（“虫类”与“虫子”）外，后续浏览、规格选择、下单操作及最终购得的商品完全一致，且均精准满足指令中的所有要求。"
+    },
+    {
+      "agent": "agent_08",
+      "item": 1,
+      "task_id": 14877,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条执行轨迹的动作序列、参数及最终选择的商品和配置完全一致，均同样满足指令要求。"
+    },
+    {
+      "agent": "agent_08",
+      "item": 14,
+      "task_id": 16179,
+      "preference": "A",
+      "arm": "SFT",
+      "reason": "两条轨迹均精准购得了完全符合指令要求的同一商品，但轨迹A在确认选项后直接下单，避免了轨迹B中冗余的查看描述和返回操作，执行效率更高。"
+    },
+    {
+      "agent": "agent_08",
+      "item": 2,
+      "task_id": 14928,
+      "preference": "B",
+      "arm": "DPO",
+      "reason": "轨迹 B 购买了适配背负式电动喷雾器、不锈钢材质、钓鱼竿式 3.6 米（360cm）伸缩喷杆且价格为 19 元的商品，完全符合所有指令要求，而轨迹 A 误买了仅 22.5cm 的防风罩喷头。"
+    },
+    {
+      "agent": "agent_08",
+      "item": 15,
+      "task_id": 16195,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的所有操作步骤、搜索词、选项选择以及最终购得的商品完全一致，"
+    },
+    {
+      "agent": "agent_08",
+      "item": 16,
+      "task_id": 16408,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的操作步骤、参数选择以及最终购买的商品页面信息完全一致，均完美满足指令中的所有条件。"
+    },
+    {
+      "agent": "agent_08",
+      "item": 17,
+      "task_id": 16767,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹最终购买的都是完全符合指令所有要求（透明、防裂指套、任意裁剪、透气防水、5卷装、5元）的同一款商品，仅存在核对商品描述的轻微步数差异，结果等价。"
+    },
+    {
+      "agent": "agent_08",
+      "item": 18,
+      "task_id": 16958,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的操作步骤、参数选择以及最终购买的商品页面信息完全一致，均完美满足指令中的所有条件。"
+    },
+    {
+      "agent": "agent_08",
+      "item": 19,
+      "task_id": 17354,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的操作步骤、参数选择以及最终购买的商品页面信息完全一致，均完美满足指令中的所有条件。"
+    },
+    {
+      "agent": "agent_08",
+      "item": 20,
+      "task_id": 18125,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的操作步骤、参数选择以及最终购买的商品页面信息完全一致，均完美满足指令中的所有条件。"
+    },
+    {
+      "agent": "agent_09",
+      "item": 4,
+      "task_id": 18495,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹最终购买了完全相同的商品和规格，均完整满足了所有指令要求，"
+    },
+    {
+      "agent": "agent_09",
+      "item": 5,
+      "task_id": 18522,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的执行步骤、所选规格及最终商品页完全一致，均选择了3600W/3度电型号而未精准匹配1.5千瓦时与2200瓦的要求，"
+    },
+    {
+      "agent": "agent_09",
+      "item": 3,
+      "task_id": 18372,
+      "preference": "B",
+      "arm": "DPO",
+      "reason": "轨迹 B 选择的规格明确包含“前进纸5联”，更直接且准确地满足了指令中对“支持前后进纸”和“5联打印”的具体要求，而轨迹 A 仅选择了未注明联数和进纸方式的标准款。"
+    },
+    {
+      "agent": "agent_09",
+      "item": 6,
+      "task_id": 18700,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的执行步骤、所选商品、规格选项和最终商品页信息完全一致，且均很好地满足了改装特斯拉Model Y红色领航灯、"
+    },
+    {
+      "agent": "agent_09",
+      "item": 7,
+      "task_id": 18790,
+      "preference": "B",
+      "arm": "DPO",
+      "reason": "两条轨迹最终购买的同一商品均完全满足指令要求，但轨迹B一步选定了正确规格，避免了轨迹A多出的一次误选操作，执行更高效准确。"
+    },
+    {
+      "agent": "agent_09",
+      "item": 8,
+      "task_id": 19016,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的搜索词、所选商品、规格及总步数完全一致，仅查看商品特点与详情描述的先后顺序不同，均完整核实了信息并很好地满足了指令要求。"
+    },
+    {
+      "agent": "agent_09",
+      "item": 9,
+      "task_id": 19069,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹均严重偏离“黑色小型包”的购买指令，轨迹A误购了狗零食，轨迹B误购了机车备用油箱，均完全未满足任务要求。"
+    },
+    {
+      "agent": "agent_09",
+      "item": 10,
+      "task_id": 19073,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹除搜索词的空格略有不同外，其余操作步骤、所选商品、规格及最终结果完全一致，均很好地满足了24K纯金羽毛垫片、直径5mm左右、克重及预算要求。"
+    },
+    {
+      "agent": "agent_09",
+      "item": 11,
+      "task_id": 19120,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的执行步骤、所选规格及最终购买的商品页信息完全一致，满足指令的程度没有差异。"
+    },
+    {
+      "agent": "agent_09",
+      "item": 12,
+      "task_id": 19238,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的所有操作步骤、所选规格以及最终购买的商品页信息完全一致，满足指令的效果没有区别。"
+    },
+    {
+      "agent": "agent_09",
+      "item": 13,
+      "task_id": 19278,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的操作步骤、所选规格及最终购买的商品页信息完全一致，满足指令的程度无差异。"
+    },
+    {
+      "agent": "agent_09",
+      "item": 14,
+      "task_id": 19490,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹步数相同且最终购买的商品与规格完全一致，仅在核对信息时分别查看了特性页和详情页，满足指令的效果无实质差异。"
+    },
+    {
+      "agent": "agent_09",
+      "item": 15,
+      "task_id": 19683,
+      "preference": "B",
+      "arm": "DPO",
+      "reason": "两条轨迹最终购买的商品和规格完全一致且均满足指令，但轨迹 B 在通过商品特性确认关键卖点后直接下单，步骤更简洁高效。"
+    },
+    {
+      "agent": "agent_09",
+      "item": 16,
+      "task_id": 20324,
+      "preference": "A",
+      "arm": "DPO",
+      "reason": "两条轨迹最终购买了完全相同且满足所有条件的商品，但轨迹A在商品标题已明确包含全部属性的情况下直接下单，步骤更简洁高效，避免了轨迹B多余的查看详情和返回操作。"
+    },
+    {
+      "agent": "agent_09",
+      "item": 17,
+      "task_id": 20661,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的所有操作步骤、参数以及最终购买的符合要求的商品页面完全一致，没有差异。"
+    },
+    {
+      "agent": "agent_09",
+      "item": 18,
+      "task_id": 20725,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的所有执行步骤、参数选择以及最终购买的符合指令要求的商品页面完全一致，没有任何差异。"
+    },
+    {
+      "agent": "agent_09",
+      "item": 19,
+      "task_id": 21031,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的所有操作步骤、选项选择以及最终购买的商品页面完全一致，没有任何差异。"
+    },
+    {
+      "agent": "agent_09",
+      "item": 20,
+      "task_id": 21066,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹步数相同且最终购买了完全一致、满足所有条件的商品，仅在下单前核对信息的页面（商品特性与商品描述）上略有不同，整体表现无明显差异。"
+    },
+    {
+      "agent": "agent_09",
+      "item": 1,
+      "task_id": 18324,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条执行轨迹的所有操作步骤、参数以及最终命中的商品页信息完全一致，均完整满足指令要求。"
+    },
+    {
+      "agent": "agent_09",
+      "item": 2,
+      "task_id": 18360,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹除初始搜索词略有差异外，后续操作及最终选定的商品和色号（01#cream beige）完全一致，均精准满足所有指令要求。"
+    },
+    {
+      "agent": "agent_10",
+      "item": 3,
+      "task_id": 21298,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的所有执行动作、选项参数和最终商品页信息完全一致。"
+    },
+    {
+      "agent": "agent_10",
+      "item": 4,
+      "task_id": 21365,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的所有执行动作、选择参数和最终商品页信息完全一致。"
+    },
+    {
+      "agent": "agent_10",
+      "item": 5,
+      "task_id": 21480,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的所有执行动作、选择参数和最终商品页信息完全一致。"
+    },
+    {
+      "agent": "agent_10",
+      "item": 1,
+      "task_id": 21103,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条执行轨迹的操作步骤序列与最终选定的商品页面、规格选项及价格完全一致，均完美满足了用户的全部购买需求。"
+    },
+    {
+      "agent": "agent_10",
+      "item": 6,
+      "task_id": 21565,
+      "preference": "A",
+      "arm": "DPO",
+      "reason": "两条轨迹最终锁定了完全相同的商品与规格且均满足全部指令要求，但轨迹 A 路径更简洁高效，没有轨迹 B 中查看详情再返回的多余操作步骤。"
+    },
+    {
+      "agent": "agent_10",
+      "item": 11,
+      "task_id": 22036,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的操作步骤和最终选定的商品完全一致，且均准确满足了品牌、香氛型、四腔设计和10颗1袋装的指令要求。"
+    },
+    {
+      "agent": "agent_10",
+      "item": 2,
+      "task_id": 21208,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条执行轨迹的所有操作动作、选定规格及最终商品页完全一致，因此表现相同。"
+    },
+    {
+      "agent": "agent_10",
+      "item": 7,
+      "task_id": 21614,
+      "preference": "A",
+      "arm": "SFT",
+      "reason": "两条轨迹均未完成购买且未成功选中“橙色软坐垫”（该商品可能无此选项），但轨迹 A 尝试匹配了“橙色”要求并最终保留了更符合“尺寸不要太大（32x32x50cm左右）”的小号规格，而轨迹 B 不仅未尝试选择橙色，还在末尾反复重复无效点击且选回了常规尺寸。"
+    },
+    {
+      "agent": "agent_10",
+      "item": 12,
+      "task_id": 22044,
+      "preference": "A",
+      "arm": "DPO",
+      "reason": "轨迹A成功选中了符合蓝色、电动坐躺、背部按摩及5360元预算的规格选项，而轨迹B选择规格连续被拒绝导致最终未选中任何有效规格。"
+    },
+    {
+      "agent": "agent_10",
+      "item": 8,
+      "task_id": 21643,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的操作步骤、参数选择以及最终锁定的商品页内容（虽然价格35元略超10元预算，但其余品牌、型号、10个装等条件均一致）完全相同，"
+    },
+    {
+      "agent": "agent_10",
+      "item": 13,
+      "task_id": 22168,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的操作步骤和最终选定的商品完全一致，且均准确满足了儿童塑料靠背写字椅、白色及70元以内预算的指令要求。"
+    },
+    {
+      "agent": "agent_10",
+      "item": 9,
+      "task_id": 21722,
+      "preference": "B",
+      "arm": "DPO",
+      "reason": "两条轨迹最终锁定了完全相同的商品、规格和价格且均满足全部指令要求，但轨迹 B 操作步骤更简洁直接，没有轨迹 A 中额外查看商品特征再返回页面的冗余动作。"
+    },
+    {
+      "agent": "agent_10",
+      "item": 14,
+      "task_id": 22269,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹的操作步骤和最终选定的商品完全一致，且均准确满足了网红茶包、一盒装及40元以内预算的指令要求。"
+    },
+    {
+      "agent": "agent_10",
+      "item": 10,
+      "task_id": 21841,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹执行了完全相同的动作序列，并精准锁定了符合所有指令要求（HGX架构、A800、80G显存、NVLink互联整机）的同一商品，没有任何区别。"
+    },
+    {
+      "agent": "agent_10",
+      "item": 15,
+      "task_id": 22456,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹均准确选定了同一款满足外穿、拼色、平底、一字扣带、浅口、超纤皮、杏色、35码及470元左右预算的玛丽珍鞋并完成购买。"
+    },
+    {
+      "agent": "agent_10",
+      "item": 16,
+      "task_id": 22547,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹执行的动作序列与最终选购的商品规格（适配225型、2.2毫米、高弹力耐腐蚀、价格14元）完全一致，均完美满足指令要求。"
+    },
+    {
+      "agent": "agent_10",
+      "item": 17,
+      "task_id": 22709,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹执行的动作序列与最终选购的商品完全一致（均为3盒装而非8盒装），任务完成度相同。"
+    },
+    {
+      "agent": "agent_10",
+      "item": 18,
+      "task_id": 22757,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹最终选购了完全相同的商品与规格（女款M码、夕雾粉、加拿大现货、防晒速干排汗、价格625元），均完美满足指令要求，仅在是否多看一步详情页上有细微冗余差异。"
+    },
+    {
+      "agent": "agent_10",
+      "item": 19,
+      "task_id": 23068,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹执行的动作序列与最终选购的商品规格（速干弹力、男装、藏青色、M码、松紧腰、548元）完全一致，均完美满足指令要求。"
+    },
+    {
+      "agent": "agent_10",
+      "item": 20,
+      "task_id": 23290,
+      "preference": "TIE",
+      "arm": "tie",
+      "reason": "两条轨迹执行的动作序列与最终选购的商品规格（纯实木、升降桌面、香槟色、价格850元）完全一致，均完美满足指令要求。"
+    }
+  ]
+}

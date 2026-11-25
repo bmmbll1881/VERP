@@ -11,6 +11,13 @@ venv/
 *.env
 .kaggle/
 
+# Build and disposable intermediate artifacts
+build/
+*.egg-info/
+.pytest_cache/
+*.diff
+*.part
+
 # Large experiment artifacts. Curated evidence files below are force-added
 # explicitly with `git add -f` and stay tracked regardless of these rules.
 *.zip
@@ -20,11 +27,12 @@ venv/
 *.pt
 *.pth
 *.gguf
-results/VERP-minimal/kaggle-out/
+results/VERP-minimal/server-out/
 results/VERP-minimal/arms/
 results/VERP-minimal/upstream/
-results/VERP-minimal/kaggle-assets/
-results/VERP-minimal/kaggle-client/
+results/VERP-minimal/server-assets/
+results/VERP-minimal/server-client/
+results/VERP-minimal/local/
 results/VERP-minimal/m0-upload/
 results/VERP-minimal/rebuild-upload/
 results/VERP-minimal/pairs/
