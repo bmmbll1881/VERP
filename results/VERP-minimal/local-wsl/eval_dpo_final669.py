@@ -64,6 +64,10 @@ def save(path, payload):
     Path(path).write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
+def field_total(rows, arm, field):
+    return sum(r[arm][field] for r in rows)
+
+
 def freeze(out, pool_dir):
     """Deterministic held-out six tasks, disjoint from SFT-669 preference pools and all eval sets."""
     source = ROOT / "upstream/data/grpo/validation.jsonl"
@@ -150,15 +154,15 @@ def score_pairs(out, backend):
     summary = {
         "arm": {
             arm: {
-                "mean_margin": sum(r[arm]["margin"] for r in rows) / len(rows),
+                "mean_margin": field_total(rows, arm, "margin") / len(rows),
                 "wins": sum(r[arm]["margin"] > 0 for r in rows),
-                "mean_chosen": sum(r[arm]["chosen"] for r in rows) / len(rows),
+                "mean_chosen": field_total(rows, arm, "chosen") / len(rows),
             }
             for arm in ("m0", "a2")
         },
-        "margin_delta": (sum(r["a2"]["margin"] for r in rows) - sum(r["m0"]["margin"] for r in rows)) / len(rows),
+        "margin_delta": (field_total(rows, "a2", "margin") - field_total(rows, "m0", "margin")) / len(rows),
         "win_flips": sum(r["m0"]["margin"] <= 0 < r["a2"]["margin"] for r in rows),
-        "chosen_logp_delta": (sum(r["a2"]["chosen"] for r in rows) - sum(r["m0"]["chosen"] for r in rows)) / len(rows),
+        "chosen_logp_delta": (field_total(rows, "a2", "chosen") - field_total(rows, "m0", "chosen")) / len(rows),
     }
     save(Path(out) / "dev-summary.json", summary)
     print("DEV " + json.dumps(summary, ensure_ascii=False), flush=True)
@@ -205,11 +209,12 @@ def validate_args(base, sft, dpo, shop, sim_bin):
     checks = {
         "base_config": (base / "config.json").is_file(),
         "sft_weights": (sft / "adapter_model.safetensors").is_file(),
-        "dpo_adapter_config": (dpo / "adapter_config.json").is_file(),
-        "dpo_weights": (dpo / "adapter_model.safetensors").is_file(),
         "shop_index": (shop / "search_engine/products.sqlite3").is_file(),
         "sim_python": sim_bin.is_file(),
     }
+    if dpo is not None:
+        checks["dpo_adapter_config"] = (dpo / "adapter_config.json").is_file()
+        checks["dpo_weights"] = (dpo / "adapter_model.safetensors").is_file()
     if checks["sft_weights"] and sha(sft / "adapter_model.safetensors") != SFT_W_SHA:
         checks["sft_weights"] = False
     return checks
@@ -232,9 +237,7 @@ def main():
     sim_bin = Path(args.sim_python).expanduser().absolute()
     dpo = Path(args.dpo_adapter).expanduser().absolute() if args.dpo_adapter else None
 
-    checks = validate_args(base, sft, dpo, shop, sim_bin) if dpo else validate_args(base, sft, base, shop, sim_bin)
-    if not dpo:
-        checks.pop("dpo_adapter_config"); checks.pop("dpo_weights")
+    checks = validate_args(base, sft, dpo, shop, sim_bin)
     print("PREFLIGHT " + json.dumps(checks), flush=True)
     print("CUDA " + str(torch.cuda.is_available()) + " " + (torch.cuda.get_device_name(0) if torch.cuda.is_available() else ""), flush=True)
     print("TASKS " + json.dumps(freeze(Path("/tmp/eval669-freeze"), ROOT / "kaggle-assets")[0]), flush=True)

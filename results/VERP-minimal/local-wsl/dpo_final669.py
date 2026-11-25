@@ -9,7 +9,6 @@ argv: <pairs-dir> <base-model> <adapter-dir> <out-dir> <deadline-epoch>
 """
 import json
 import math
-import os
 import random
 import sys
 import time
@@ -130,15 +129,20 @@ def evaluate(model, pairs, tag):
     return rows
 
 
+def mean_delta(before, after, field):
+    """Mean paired change of one logp field, using the frozen summary arithmetic."""
+    return mean(b[field] - a[field] for a, b in zip(before, after))
+
+
 def summarize(before, after):
     return {
         "mean_margin": mean(r["margin"] for r in after),
-        "margin_delta": mean(b["margin"] - a["margin"] for a, b in zip(before, after)),
+        "margin_delta": mean_delta(before, after, "margin"),
         "wins": sum(r["margin"] > 0 for r in after),
         "initial_wins": sum(r["margin"] > 0 for r in before),
         "win_flips": sum(a["margin"] <= 0 < b["margin"] for a, b in zip(before, after)),
-        "chosen_logp_delta": mean(b["chosen"] - a["chosen"] for a, b in zip(before, after)),
-        "rejected_logp_delta": mean(b["rejected"] - a["rejected"] for a, b in zip(before, after)),
+        "chosen_logp_delta": mean_delta(before, after, "chosen"),
+        "rejected_logp_delta": mean_delta(before, after, "rejected"),
     }
 
 
