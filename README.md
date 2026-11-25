@@ -1,48 +1,76 @@
-# VERP｜长程购物 Agent 的后训练（SFT → DPO）
+# VERP｜长程购物 Agent 后训练（SFT → DPO）
 
-基于 [`YYHDBL/shopping-grpo-longhorizon`](https://github.com/YYHDBL/shopping-grpo-longhorizon)
-的 ShopSimulator v2.1 环境与 Reward v3 契约，复现并改造其训练链路，完成
-**监督微调（SFT）→ 偏好对齐（DPO）→ 配对在线验收**的闭环。
+在 [`YYHDBL/shopping-grpo-longhorizon`](https://github.com/YYHDBL/shopping-grpo-longhorizon)
+的 ShopSimulator v2.1 环境与 Reward v3 契约上，复现并改造训练链路：从教师轨迹做
+监督微调，再用可审计的偏好对做步级 DPO，最后用离线偏好门禁与六题在线配对同时验收。
 
-本仓库是面试呈现用的精简版：只保留可复核的代码、配置与结果摘要；
-约 9.6 GB 的训练产物、模型权重与上传包不入库（见 `.gitignore`）。
+**Qwen3.5-2B · QLoRA SFT · Step-level DPO · ShopSimulator v2.1 · Reward v3**
 
-## 我做了什么
+[看演示](docs/demo.md#快速预览) · [复现](#验收与复现) · [技术说明](docs/POSTTRAINING.md)
 
-- **SFT**：在教师轨迹上做 action-token-only LoRA 微调，只监督助手动作 token、
-  mask 用户指令与环境观测；从 full-SFT 训练中按验证指标冻结 step 669 适配器
-  （权重 SHA-256 `965b3095…`）作为后续对齐基座。
-- **DPO**：把偏好学习做成可审计的数据链——按首个工具分歧截断、保留共享前缀、
-  重放验证终局，得到 12 train / 11 dev 对（11 train 任务 / 8 dev 任务），
-  通过原 8/3/2 准入线；用 FP32 NF4 compute 规避 FP16 LoRA 非有限梯度，
-  冻结 `beta=0.1 / lr=5e-6 / seed=20261124`，设 chosen-logp 硬停与 dev 回退早停。
-- **验收**：离线偏好门禁 + 六题配对在线门禁同时通过；补齐产物哈希、训练回执、
-  模型与运行时指纹，形成可追溯证据链。
+本仓库是面试呈现用的精简版：只保留可复核的代码、配置与结果摘要，约 9.6 GB 的训练
+产物、模型权重与上传包不入库（见 `.gitignore`）。
 
-## 关键结果
+## 演示结果
 
-| 层次 | 指标 | 结果 |
-|---|---|---|
-| 离线偏好（11 dev 对） | mean margin | 0.1642 → 0.2331（+0.0689），wins 9 → 10 |
-| 离线偏好 | chosen logp Δ | −0.0037（未坍塌，阈值 −0.1） |
-| 在线六题（m0 vs a2） | 严格成功 | 4/6 vs 4/6（无退化） |
-| 在线六题 | 平均最终奖励 | 0.5274 → 0.6392 |
-| 在线六题 | 平均步数 / guard 拒绝 | 10.17 → 7.83 / 5 → 0 |
-| 门禁 | `online_no_regression` / `dev_margin_up` / `chosen_logp_not_collapsed` | 全部通过 |
+| 输入或故障 | 可观察结果 |
+| --- | --- |
+| 六题在线面板，m0 与 DPO 臂共用同一基座、同一模拟器 | 平均最终奖励 0.5274 → 0.6392，严格成功保持 4/6，无退化。 |
+| 任务 14141 原本重复搜索直到步数上限 | 终局改为部分成功，平均步数 10.17 → 7.83，guard 拒绝 5 → 0。 |
+| 11 道 dev 偏好对做离线评分 | mean margin 0.1642 → 0.2331（+0.0689），wins 9 → 10，chosen logp 仅变化 −0.0037。 |
 
-奖励增益来自任务 14141 由 `repeat_loop` 转为部分成功，其余五题终局不变。
+[在线评测输出](results/VERP-minimal/arms/grpo/dpo-final669-online/result.json) · [训练摘要](results/VERP-minimal/kaggle-out/dpo-final669-evidence/train_summary.json)
 
-## 目录导览
+## 调用链
 
-- `docs/POSTTRAINING.md` — 面试向技术说明：SFT/DPO 的设计取舍、失败模式与证据。
-- `s1_token_level_base.py` — 独立教学脚本：token mask、PPO clip 与 DPO pair loss。
-- `results/VERP-minimal/local-wsl/dpo_final669.py` — 冻结的 DPO runner。
-- `results/VERP-minimal/local-wsl/eval_dpo_final669.py` — 六题配对在线评测器。
-- `results/VERP-minimal/kaggle-kernel/dpo-final669/` — Kaggle Draft Session notebook。
-- `results/VERP-minimal/kaggle-assets/dpo-final669-inputs/pairs/` — 审计后的偏好对与报告。
-- `results/VERP-minimal/kaggle-out/dpo-final669-evidence/` — 训练摘要与日志。
-- `results/VERP-minimal/arms/grpo/dpo-final669-online/result.json` — 在线评测结果。
-- `results/VERP-minimal/STATUS.md` — 完整交接与审计记录（工作日志，含历史失败结论）。
+```mermaid
+flowchart LR
+    T["教师轨迹"] --> S["SFT-669 · 只监督动作 token"]
+    S --> P["首个工具分歧截断<br/>共享前缀 · 终局重放"]
+    P --> D["步级 DPO<br/>beta 0.1 · lr 5e-6"]
+    D --> E["离线 margin 门禁<br/>11 dev 对"]
+    D --> O["六题在线配对<br/>m0 vs DPO"]
+    E --> R["可复核证据链"]
+    O --> R
+```
+
+环境、工具协议与奖励由
+[`shopping-grpo-longhorizon`](https://github.com/YYHDBL/shopping-grpo-longhorizon)
+提供；本项目只做后训练与验收，不改动上游契约。
+
+## 已实现能力
+
+- **只监督动作 token**。SFT 阶段仅对助手动作 token 计损，mask 掉用户指令与环境观测，避免模型学会复述观测。从 full-SFT 中按验证指标冻结 step 669 适配器（权重 SHA-256 `965b3095…`）作为对齐基座。
+- **可审计的偏好对**。按首个工具调用分歧截断、保留共享前缀，逐对重放真实模拟器确认终局，再按 strict-success × failure 配对，得到 12 train / 11 dev 对（11 / 8 个任务），通过原 8/3/2 准入线。
+- **数值稳定性**。FP16 LoRA 在 NF4 上出现非有限梯度后改用 FP32 compute，冻结 `beta=0.1 / lr=5e-6 / seed=20261124`，上限 2 epoch、峰值 7.60 GiB；评测侧设 chosen-logp 硬停与 dev 回退早停。
+- **双门禁验收**。离线偏好 margin、在线六题不退化、chosen logp 不坍塌三项同时判定，任一不过即回退到 m0。
+
+## 验收与复现
+
+| 证据 | 实际覆盖 |
+| --- | --- |
+| [偏好对报告](results/VERP-minimal/kaggle-assets/dpo-final669-inputs/pairs/pair-report.json) | `passed=true`，`require_replay=true`；12 train / 11 dev 对，train SHA-256 `c09e97bb…`，dev `8dcdc391…`。 |
+| [训练摘要](results/VERP-minimal/kaggle-out/dpo-final669-evidence/train_summary.json) · [训练日志](results/VERP-minimal/kaggle-out/dpo-final669-evidence/dpo.log) · [SHA256SUMS](results/VERP-minimal/kaggle-out/dpo-final669-evidence/SHA256SUMS) | `accepted=true`，2 epoch 正常结束，峰值 7.60 GiB；基座权重 `965b3095…`、配置 `e7a27758…` 与冻结值一致。 |
+| [在线评测](results/VERP-minimal/arms/grpo/dpo-final669-online/result.json) | 六题两臂均 6/6 有效 Reward v3 终局；严格成功 4/6 vs 4/6，平均最终奖励 0.5274 → 0.6392，`online_no_regression` / `dev_margin_up` / `chosen_logp_not_collapsed` 全为 true。 |
+| [交接与审计记录](results/VERP-minimal/STATUS.md) | 完整工作日志，含失败结论：A2 轨迹级 DPO 未过对齐门槛，RSI-1 因下游退化暂停。 |
+
+训练在 Kaggle T4×2 的 Draft Session 中执行，`results/VERP-minimal/kaggle-kernel/dpo-final669/`
+为当时的 notebook；评测在 WSL 本机以 NF4 加载两臂并接真实模拟器。复跑前先做预检：
+
+```powershell
+python results/VERP-minimal/local-wsl/eval_dpo_final669.py --preflight
+```
+
+## 目录
+
+| 路径 | 用途 |
+| --- | --- |
+| `docs/POSTTRAINING.md` · `docs/demo.md` | 技术说明与演示手册：设计取舍、失败对照、面试追问点 |
+| `s1_token_level_base.py` | 独立教学脚本：token mask、PPO clip 与 DPO pair loss |
+| `results/VERP-minimal/local-wsl/` | 冻结的 DPO runner 与六题在线评测器 |
+| `results/VERP-minimal/kaggle-kernel/` · `kaggle-assets/` | Kaggle 训练 notebook 与审计后的偏好对 |
+| `results/VERP-minimal/kaggle-out/` · `arms/` | 训练摘要、日志与在线评测结果 |
+| `results/VERP-minimal/STATUS.md` | 完整交接与审计记录 |
 
 ## 诚实边界
 
