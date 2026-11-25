@@ -1,0 +1,200 @@
+{
+  "purpose": "Gate 2 held-out canary",
+  "size": 16,
+  "seed": 20261127,
+  "selection": "ascending SHA-256 of seed:task ID from GRPO task lists after frozen, supervised and historical evidence exclusions",
+  "candidate_pool_total": 1050,
+  "eligible_pool_size": 871,
+  "pre_canary_union_sha256": "7f818e8bdef64bd324f8007a3ef9684a1179e18a1b72e63d98ed254ab75e59d4",
+  "sources": {
+    "upstream/data/grpo/validation.jsonl": "14e439ce56aeab273e3d7270affe631f35f0f2d4a4533f01ccddd75299f6226f",
+    "upstream/data/grpo/train.jsonl": "0935a695e6c0fec2cba0de98cf1d4c4aba95e71561b733048f8a72e73a36227a",
+    "arms/sft-full/dataset/train.jsonl": "7abf6ef0ec933da20de066c080e2013c728581260d9a9089d94b176d79a1ccf3",
+    "server-assets/dpo-final669-inputs/pairs/train-pairs.jsonl": "c09e97bb88f1a32bdeb40056096bd00fc284d3ee5e6387da89f8cd3a415bd2e1",
+    "arms/grpo/rsi-step3/prepared/train-pairs.jsonl": "d94b56f7aa1e4247c6b21729a612d50964de749ab7df6c1a1e5d0dc331af9d80",
+    "upstream/data/evaluation/tasks.jsonl": "345ee03df8be15a964f219677347fda7ccd9a10302f0896e04b0ee4e91ab13a1",
+    "upstream/data/sft/train.jsonl": "e19ed2024c83140774ccd4990fbac5d095599d957e2771db66954b80566c0e34",
+    "upstream/data/sft/validation.jsonl": "d48741dae1d4efddc714e4cef2875b2a4b4677044875930e7cd50ea02e615a73",
+    "arms/sft-full/dataset/validation.jsonl": "210c7ac4dfddfd75b1455bca312e2cddfdd854288ed951f7f4b93a1bff216b97",
+    "arms/abc-round/b-combined-r1/stage-1/rollouts.jsonl": "66e664fafe20a781b0b83fab66b256776bdd60a68351c8ff9201845578f70422",
+    "arms/abc-round/b-combined-r1/verified-0/dev-pairs.jsonl": "843258fdaf22661c5a8e922fac3e928d290a583d0fe9f681e3c390e9e32774d3",
+    "arms/abc-round/b-combined-r1/verified-0/train-pairs.jsonl": "b670ccc0dbe911b270e033c558fad1b1dc680cc92637658f2b1b15ae21182255",
+    "arms/abc-round/b-pairs/rollouts.jsonl": "522b85635653b2bee5bbfb42316f69d01ee9a562579f05708d91b07bc6ea3d0a",
+    "arms/abc-round/b-pairs/train-pairs.jsonl": "ac759366c4c5f0b4b24d059299daacecfbc4f0766345e1a59bc55516fc057a89",
+    "arms/abc-round/b-start-r1/diagnostic-dev-pairs.jsonl": "602ecef438d2361241f686564308f8e2b9f536a1c07111cf5dcd3f4dba122f7f",
+    "arms/abc-round/b-start-r1/diagnostic-train-pairs.jsonl": "1a3ad848d65e0f4192df6ce95c0e251eaec07016aadb5a3528fa6c1bad85fd81",
+    "arms/abc-round/b-start-r1/rollouts.jsonl": "f2658aa203a8c7713b2849c8be3e0da160ee6012527426b27843a53c072c9297",
+    "arms/abc-round/c/train-rollouts.jsonl": "0f45e951a926ce5a5fb7b82d32ea0a9cc23a8a5ed333b274bb7c4a10f457e1d8",
+    "arms/dpo-step/dev-pairs.jsonl": "783c6c3c44cb1d4ca7e9d2fde18eb81143f918248bc425eb58d7e42d14e8d63d",
+    "arms/dpo-step/train-pairs.jsonl": "a9b98a33c222328bff61153bd2313c2adb3cdd1ca48f0af75e51e9d16316c878",
+    "arms/grpo/dpo-final669-online/a2-trajectories.jsonl": "6ba03c880de4a236a157d9451f20b69af4b7872f08f275673730c16e5c13469d",
+    "arms/grpo/dpo-final669-online/m0-trajectories.jsonl": "b2c22d6a58e7c46834ef727af816760856f9c4df08a585d74dfdf516ee2a6e19",
+    "arms/grpo/final-clean-v1/trajectories.jsonl": "8fcde4e9389a2313efcefe244bcb8759dea9e69c1d1a7938303b281539ff96e3",
+    "arms/grpo/g1-local-v2/dev/trajectories.jsonl": "576866d7173c661ea0abd70cbe06936e6d5387a7409a0a0b8fc9a8678c9c3284",
+    "arms/grpo/g1-local-v2/rollouts.jsonl": "3ef361fe29a69b4050adc20701af59ebcab13f3006431e7717722f62c8577aa0",
+    "arms/grpo/g1-local-v3-topk0/dev/trajectories.jsonl": "e06ef5a3281cf006664605a4bb99fb4ba9cf0ecfedb23c1213397779d437961a",
+    "arms/grpo/g1-local-v3-topk0/rollouts.jsonl": "b04ff73a1f977111a164956a15b74c2ba4783d5edceebca960019136896de2c7",
+    "arms/grpo/rsi-step2/run_20261125_142255/baseline.jsonl": "333a078d8dbedc36e01f0ff605adc6517c1001c74c2c4c5fcb91bb124a862650",
+    "arms/grpo/rsi-step2/run_20261125_142255/branches.jsonl": "8d86aa3d5cf50ff465227da07277814b091828216857fc69798727bd4a23b5e7",
+    "arms/grpo/rsi-step2/run_20261125_142255/pairs.jsonl": "cbec7ab5978f3948a0fbff0ca02da7af57881e633d391766d1eeff7a14e0f126",
+    "arms/grpo/rsi-step2/run_20261125_142255/verified-pairs.jsonl": "be7dd72a3df30db0492f89c3a2ce09a27f8d97b13f6290dac3bb01208889d4c3",
+    "arms/grpo/server-dev-v2/dev-a2/trajectories.jsonl": "37635d069eefc29583a66fd4b5333f5dee2f3133607f2fdf04426306948a008d",
+    "arms/grpo/server-dev-v2/dev-a2r/trajectories.jsonl": "6864dd815df772132ca13df355d3fe831c2aa2d5148b7273b6eddf140d527d0a",
+    "arms/grpo/server-dev-v2/dev-anchored-increment/trajectories.jsonl": "a16d1a7afa4195762ba76b1b1862d8a3b5cffa018035a28607a36628d1e4b4de",
+    "arms/grpo/server-dev-v2/dev-continued-sft/trajectories.jsonl": "e37cad77e4a8d5c1a5e3aa946c7fd449e593ef7497d69659a9ef32d45bc9778f",
+    "arms/grpo/server-dev-v2/dev-half-anchored-increment/trajectories.jsonl": "45ead20e32e838fcb57e54ac54aa95f0b82b617bdbb3f9fbaaa1f9228f01c3f5",
+    "arms/grpo/server-g1-dev-v2/dev-g1/trajectories.jsonl": "3d5b999c40fd889053d7f93f55ad2194b882972439ee9b2d5d5f9fd61997ead0",
+    "arms/grpo/server-runtime-v2/dev-m0-0-rollouts.jsonl": "1270d59691739f28f822747164bd17b25d63c7eb7be65ad745fc45f4f72f0faa",
+    "arms/grpo/server-runtime-v2/dev-m0-1-rollouts.jsonl": "cd90a4f358a9b45596cd7f2a571a21c9463382e5a3230fd8262ae9d964c26ab1",
+    "arms/grpo/server-runtime-v2/dev-m0-2-rollouts.jsonl": "ddc27b2de239b73391914b4b731f932224629598ea6ee3593695560411ea0989",
+    "arms/grpo/server-runtime-v2/dev-m0-3-rollouts.jsonl": "26266442532051505bdc3368fcb3f7562e3fe96e1e2b269817af1a033df4a9e8",
+    "arms/grpo/server-runtime-v2/dev-m0-rollouts.jsonl": "a98a052dd62d72503991f9e7fb0dc52fa100392b09701b452c7cf5ab5c403904",
+    "arms/grpo/sft669-concurrent-nov24/verified/dev-pairs.jsonl": "8dcdc3910768e5532cda094013349da3ba24a3150eb18fa6ade3fa4eba292926",
+    "arms/grpo/sft669-concurrent-nov24/verified/train-pairs.jsonl": "c09e97bb88f1a32bdeb40056096bd00fc284d3ee5e6387da89f8cd3a415bd2e1",
+    "arms/grpo/sft669-dev16/trajectories.jsonl": "9aba813a725c725ef51e11444fbc0f8c4492bfa42ba13e23f925f892e22e5601",
+    "arms/grpo/sft669-expansion-nov24/verified/dev-pairs.jsonl": "d46d139393d23992e53b05a0bf188bcc95e5ff9a39606fd38708ebdde42d2f83",
+    "arms/grpo/sft669-expansion-nov24/verified/train-pairs.jsonl": "ab6e94b6e8de36a4b29dfdd773f8af13f0674c8dbe9a166467fbceef97dfc841",
+    "arms/grpo/sft669-pref-nov24/verified/targeted/dev-pairs.jsonl": "d46d139393d23992e53b05a0bf188bcc95e5ff9a39606fd38708ebdde42d2f83",
+    "arms/grpo/sft669-pref-nov24/verified/targeted/train-pairs.jsonl": "104fd9cbd47c89a5e80e5d40ec24821b7d94da1ae58aa771c65faa813aa2da9b",
+    "arms/rerank-ab/runs/offline-smoke/replay/r0-trajectories.jsonl": "060ac3a2fa14fd28cb99fa2bae5dbdb37ea28916a4e6296f0a795a333b8b75b0",
+    "arms/rerank-ab/runs/offline-smoke/replay/r2-trajectories.jsonl": "d9e8a620f80f12a34b8c9a578b449e87994fd295e3686919f2a45e80606dd0bd",
+    "arms/rerank-ab/runs/real-1/r0-trajectories.jsonl": "9e0c3df69cc336aad303d194a83918a892c6d19dc6e669fd2f91df88febab615",
+    "arms/rerank-ab/runs/real-1/r2-trajectories.jsonl": "7fbcc9f13c5d1cacf2927bbd74a5262faa904aa1bf47f5409aec8b0e490a80b2",
+    "arms/rsi1/eval-anchored-dpo-epoch-1/trajectories.jsonl": "3271e74bd91840434766284b9266a6c89d0468042f876747b2158f2d12c2403a",
+    "arms/rsi1/eval-rsi1/trajectories.jsonl": "845fd10480407cac3bf72b5a93b783f6b628c482b1d6fa478d594d9895ca2572",
+    "arms/rsi1/pairs-final/rsi-aligned-pairs.jsonl": "823a8ae2511d17a1b60adfc65384641aab1fe509662a4e18749a0f3273658ce1",
+    "arms/rsi1/pairs-final/rsi-raw-pairs.jsonl": "2f31bb0b86a515ab41dbe8b95629622fe2de5a550d58c22a9658f6f4f4e5009e",
+    "arms/rsi1/pairs-final/train-pairs.jsonl": "5e14bc20f44f5cf53d1eb69f8e94a4745ada77fc84089a56159f5ff9a37e0d14",
+    "arms/rsi1/pairs-initial/rsi-aligned-pairs.jsonl": "5d92f86d313230ed31d90ec09984a9f4c79e701aba20bfec6e7098a987dd04f5",
+    "arms/rsi1/pairs-initial/rsi-raw-pairs.jsonl": "b2558eaec35fafeb9f734fa089ab15b9bd5a26db0123397ce8273159ae0984f6",
+    "arms/rsi1/pairs-initial/train-pairs.jsonl": "b9fb3da6a09394e56a240a824ba01bbadc08e4fa29b7c338a6b9ce9b1ba2d8ac",
+    "arms/rsi1/sampling/trajectories.jsonl": "bf9c839001eb3c83497520711e235c012ba5c7b9dc4d2c72612297a01f336182",
+    "arms/rsi1/sampling-extension/trajectories.jsonl": "481c79164e745c1b6192d29d90a8e43d89f6e040de490f53595f2285cb24f8a7",
+    "arms/rsi2-diagnostics/eval/trajectories.jsonl": "4b45f19dcc7d3dd02229762fc6675b409030e6eff6e676935a0fab42077313c1",
+    "arms/rsi2-diagnostics/eval-shared-prefix/trajectories.jsonl": "63b4d6e3a26f9743d6549656e3880f35b330c84737468a74d4a22a3e126f7b16",
+    "arms/rsi2-diagnostics/shared-prefix-input/train-pairs.jsonl": "c02a6964b17157d87fd41938ee69e22b3646dd66c700dfecfa9b1640ff77f9f3",
+    "arms/sft/rebuilt/resume065/dev-pairs.jsonl": "b324410d2bb9b9f88e93d9fc6d31431b97690621d1ee25d93d4f77a9ee37ec20",
+    "arms/sft/rebuilt/resume065/train-pairs.jsonl": "098afb54ed74546f1d897760ec4ef4089e943f8da9955d3b0aea8f77b6c492ed",
+    "arms/sft/retry-24576/gate-trajectories.jsonl": "2d31a4e3308fcba5129a4be49318c2ce1c822c9a8cbffac4aefe704e2d66bed6",
+    "arms/sft-full/verp-sft-full/repo/upstream/examples/trajectories.jsonl": "674af2a766f85c9936d8e59a62be3f43c84321725347e452e26ba6f965ca79cd",
+    "arms/step-rloo/fresh-branch-r1/sample/m0-trajectories.jsonl": "bf624ca22a29ce75fad76eecb6895fb5672fac08df76daf17750489858142945",
+    "arms/step-rloo/fresh-unanchored/sample/dev-pairs.jsonl": "eeb44e364163dde7ca33fbcb023b8c2cd1eab1e100241454fd971dc7e4d5467e",
+    "arms/step-rloo/fresh-unanchored/sample/m0-trajectories.jsonl": "1b219377795828957715ceb48c5808848c5a2fcabd9e7e117aef2b890e32a27a",
+    "arms/step-rloo/v7-step-pairs/dev-pairs.jsonl": "342625d4c4c6ff86b6dc360cee9eb1d358129a69e2c44d0f1dc7fcce2b26e967",
+    "arms/step-rloo/v7-step-pairs/train-pairs.jsonl": "6342ba77539463158fbb6c488b89ee0b3423174eaca15d8ee82fea2062e43037",
+    "arms/step-rloo/v7-step-pairs-r2/dev-pairs.jsonl": "2d957ce59eed5f905ef53986730b0cd4fd25176d3a8776f52561c7dc64b0f305",
+    "arms/step-rloo/v7-step-pairs-r2/train-pairs.jsonl": "362f04b69b7e387253e2ef88a469c5eb9e5d3d5fba0c5f81a68b6e2cb3c3c5c8",
+    "arms/step-rloo/v7-step-pairs-r3/dev-pairs.jsonl": "e24b01eb2272b81e025767434add339c4d1e9047878960683fa0adcbb2d56f5e",
+    "arms/step-rloo/v7-step-pairs-r3/train-pairs.jsonl": "203f5f3480306404e5d40ef1011985450d5417d2188ddf679a96e19e78603fe4",
+    "arms/verifier-ab/runs/ab-real-1/off-trajectories.jsonl": "47b8567b17b482f02add83e43466f9d9af51f19acf20e75c6ae3f7b433665fb5",
+    "arms/verifier-ab/runs/ab-real-2/advice-trajectories.jsonl": "f58d2d18f078144803a0b202cd8a0387e073aa9d1ddc6c88f2aa34c367b8b62d",
+    "arms/verifier-ab/runs/ab-real-2/off-trajectories.jsonl": "cc85ea1c6c9a1193ba0716a1a6cc89d90e578bf3aeee23f1eacd10f259e29099",
+    "local/nf4-smoke-7436-r2/sample/m0-trajectories.jsonl": "1000d4ac7affdcaf2f6ffec86b9504b5882285f3f7575876b1f178a1c666b64f",
+    "local/sft669-replay-local-1/trajectory.jsonl": "9f210202519c29e98512ab0aa8022c42444f137443e6e245d370a127b56ceb70",
+    "local/sft669-replay-local-2/trajectory.jsonl": "cd8e02992d062e2d440892e97dda45f5bc6bd84b0630d70a11ac5bedc8c584bd",
+    "s0-actions.jsonl": "b450c85171b54f1db778983bd618f76b67242f7cff2cf801cc0dbe73add2c6b8",
+    "server-assets/dev-pairs.jsonl": "39ef5b7880c985ac34bcb4103fe0fd7510a37ce2217b8738e30e0fc9c785a777",
+    "server-assets/dpo-final669-inputs/pairs/dev-pairs.jsonl": "8dcdc3910768e5532cda094013349da3ba24a3150eb18fa6ade3fa4eba292926",
+    "server-assets/m0-trajectories.jsonl": "1bc54918912aa374dfb79418f1c72291c1306a9821d4f1f0f3ca79ce6718f187",
+    "server-assets/resume065/dev-pairs.jsonl": "b324410d2bb9b9f88e93d9fc6d31431b97690621d1ee25d93d4f77a9ee37ec20",
+    "server-assets/resume065/train-pairs.jsonl": "098afb54ed74546f1d897760ec4ef4089e943f8da9955d3b0aea8f77b6c492ed",
+    "server-assets/train-pairs.jsonl": "2ce593eafe86a21337d1f19f20cf8fcb2ea2be3a2e0b6a57b36b2cdfdb747cbe",
+    "server-out/rsi-candidate-package/remote-verify/verp-rsi-candidate-bundle/server-out/stage-b-v1/dev-pairs.jsonl": "fdfcc0eb5826899be431c59a945d6e2c4205e87c9e79fa25f50aee44e15619f2",
+    "server-out/rsi-candidate-package/remote-verify/verp-rsi-candidate-bundle/server-out/stage-b-v1/train-pairs.jsonl": "f30469a9b79ff812b755431393b6fa7fb377ae785fc368b1044b99d06a75216f",
+    "server-out/stage-a/pairs/dev-pairs.jsonl": "b7a713700282c6ee42d5f614c52c0297e3696f2e23a167001c56ca7621d4fe38",
+    "server-out/stage-a/pairs/m0-trajectories.jsonl": "761c83f508a05831e93dd450592fff8529c3f2db6d6e63479b6aab717278ed8d",
+    "server-out/stage-a/pairs/train-pairs.jsonl": "ff71fe3c27ee18a20d0be5178ac0577a256e32589a2f94927ec6d3a9c70d6654",
+    "server-out/stage-b-local-eval-r2/a2-trajectories.jsonl": "98eb4fd5a6bc827fa8cf767e862bf35043b16cbc0eb66e6ea63ecd4b1c946969",
+    "server-out/stage-b-local-eval-r2/m0-trajectories.jsonl": "7e6f0cf3a14ce5a570e0124548d337f0ccdcd652a393995c89d7c52b1882b244",
+    "server-out/stage-b-package/pairs-dataset/dev-pairs.jsonl": "b7a713700282c6ee42d5f614c52c0297e3696f2e23a167001c56ca7621d4fe38",
+    "server-out/stage-b-package/pairs-dataset/m0-trajectories.jsonl": "761c83f508a05831e93dd450592fff8529c3f2db6d6e63479b6aab717278ed8d",
+    "server-out/stage-b-package/pairs-dataset/train-pairs.jsonl": "ff71fe3c27ee18a20d0be5178ac0577a256e32589a2f94927ec6d3a9c70d6654",
+    "server-out/stage-b-v1/dev-pairs.jsonl": "fdfcc0eb5826899be431c59a945d6e2c4205e87c9e79fa25f50aee44e15619f2",
+    "server-out/stage-b-v1/train-pairs.jsonl": "f30469a9b79ff812b755431393b6fa7fb377ae785fc368b1044b99d06a75216f",
+    "server-out/v2/dev-pairs.jsonl": "66b6f742de72dd62da2a2644ca9716437f49abf678b40c16e4c08339a583beb4",
+    "server-out/v2/train-pairs.jsonl": "5428c2947a5dc8c4f6e505cb59d0cce9589fa23d8de73075ad731c927e00056d",
+    "server-out/v3/dev-pairs.jsonl": "66b6f742de72dd62da2a2644ca9716437f49abf678b40c16e4c08339a583beb4",
+    "server-out/v3/train-pairs.jsonl": "5428c2947a5dc8c4f6e505cb59d0cce9589fa23d8de73075ad731c927e00056d",
+    "server-out/v5/pairs/m0-trajectories.jsonl": "6358d967f6540ec9e292958fed8b01ca70eb035ebc67e566ba9fef83d1fe4261",
+    "server-out/v6/branch-replay-IyxoHb/sample/dev-pairs.jsonl": "34dcc5c854ef46811262a72d8e6182d018781d2bf8bc591055d3f189f6a16a1b",
+    "server-out/v6/branch-replay-IyxoHb/sample/m0-trajectories.jsonl": "9548ad1ca5514d7709489789c4d2fc46a2dba7a2562ad25e5f03bb551f29ed27",
+    "server-out/v6/branch-replay-zLAaBs/sample/m0-trajectories.jsonl": "497b19eab40aa71d60af369d2478bbf7fe96a772b67370e05625a457c0010ec6",
+    "server-out/v6/dev-pairs.jsonl": "2698e6aef168d38eb82da35d2216bcac0a06083c98b9e6a760791e8c692af377",
+    "server-out/v6/pairs/dev-pairs.jsonl": "240b7fe1410928ac314969cadb87c0247af298dfe2d533f801b25e3ac3030999",
+    "server-out/v6/pairs/m0-trajectories.jsonl": "1bc54918912aa374dfb79418f1c72291c1306a9821d4f1f0f3ca79ce6718f187",
+    "server-out/v6/pairs/train-pairs.jsonl": "b8bb856bb334fa8d70c4c32c978431841dd35ce36a9dae388ec429c05c773223",
+    "server-out/v6/train-pairs.jsonl": "c84449e822859c59f699c39eebb5ea08a14ef029496312a9808c264ef7fb2950",
+    "upstream/examples/trajectories.jsonl": "647f82bfd6c75d6ef6438aa44ceb40e4bf4eee5ba0a9094f29cce289d962297c",
+    "server-assets/tasks.json": "b5ae831a6b700b4f48ad95b28a09cfc26396086e05d340dc12c79ad05e29a937",
+    "arms/grpo/sft669-dev16/manifest.json": "d438d47517e835957a4e59ee1c9ce5559f89c7959bd1d1ef4a198fbdf8edf0aa",
+    "arms/grpo/server-g1-dev-v1/g1-dev-panel.json": "175452eaaf626338a3b8e46e6f48cf7bffb2e75e3db649d07fae057435da714d",
+    "arms/verifier-ab/dev-panel.json": "5aae62889b2f2e29eaf2f0ddd0d3f2b8bef1ba2f88687f10c95c8a3303309a4b",
+    "local/step2_branch_sampler.py": "ee004c3b203f19f61eb943a9646c69f9acb736cb226291703da5dbc353363cfe"
+  },
+  "tasks": [
+    {
+      "task_id": 497,
+      "seed": 20261127
+    },
+    {
+      "task_id": 313,
+      "seed": 20261128
+    },
+    {
+      "task_id": 3723,
+      "seed": 20261129
+    },
+    {
+      "task_id": 3486,
+      "seed": 20261130
+    },
+    {
+      "task_id": 17831,
+      "seed": 20261131
+    },
+    {
+      "task_id": 15468,
+      "seed": 20261132
+    },
+    {
+      "task_id": 11495,
+      "seed": 20261133
+    },
+    {
+      "task_id": 2718,
+      "seed": 20261134
+    },
+    {
+      "task_id": 3398,
+      "seed": 20261135
+    },
+    {
+      "task_id": 6260,
+      "seed": 20261136
+    },
+    {
+      "task_id": 8211,
+      "seed": 20261137
+    },
+    {
+      "task_id": 12321,
+      "seed": 20261138
+    },
+    {
+      "task_id": 23136,
+      "seed": 20261139
+    },
+    {
+      "task_id": 6067,
+      "seed": 20261140
+    },
+    {
+      "task_id": 19647,
+      "seed": 20261141
+    },
+    {
+      "task_id": 22005,
+      "seed": 20261142
+    }
+  ]
+}

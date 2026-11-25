@@ -877,3 +877,274 @@ The interrupted Clean process resumed at 348/400. The verifier recalculated summ
 - SFT 退化分布：3/4 为规格过滤条件写错（4413 年龄段/河马图案、12195 规格价格、22044 选项原文空格不一致导致两次守卫拒绝后空规格购买）；1/4 为过早终止搜索（14928 认同首个 22.5cm 喷头即购买，未回搜打开 3.6m 喷杆）。
 - 对 RSI 的过滤规则：把“证据已足即购买”的短路径作为 chosen、冗余子页往返作为 rejected；`select_option(value)` 必须与当前 observation 可见选项逐字一致并显式校验年龄/结构/型号/预算；存在更贴合的替代 ASIN 时必须有 `prev_page/back_to_search` 后核验替代候选的证据；拒绝在详情页/子页发出不可用的 `search_products` 或 `next_page`。规则只用于下一轮回放核验与偏好对构造，不把归因标签直接当训练标签。
 - 本轮无 GPU、无训练、无新评测；未改动冻结轨迹、盲评结果与模型权重。
+
+## 2026-11-25 RSI MVP Step 1：Verifier 校准通过
+
+- 按外部清单执行 Step 1，并在执行前修订三处口径：7 道非平局翻转题末项为 `agent_10:7` 而非 `agent_10:18`；对外评测统一称“Gemini 盲测”，不再写四栏盲评；16 题归因集只作 Verifier 校准，不得同时当 Canary 放行集。修订版清单写入 `arms/grpo/final-clean-audit/followup/rsi-step1-verifier/rsi_mvp_checklist_revised.md`。
+- 新增只读脚本 `local/verifier_rsi.py`：程序化检测 `blocked_tool_calls`、选项逐字匹配失败、信息增益停滞/长链路漂移、Reward v3 hard_gate 与活跃维度得分、预算相对恶化及搜索词型号显存低于硬约束。人工归因标签只用于校准，不写入训练数据。
+- 在 12 道 SFT 稳定胜出题上校准：8/8 漂移与 4/4 规格错误全部命中，12/12；其中 2105 依赖小型号-显存别名表，6868 由页面状态守卫拒绝识别。200 对全量分布为 none 184、drift 11、spec_filter 5，越界标记 4 题（4154、11000、14928、15109）仅作候选筛查信号。
+- 已知边界：`premature_buy` 尚未程序化（14928 未正确归类），未知型号需人工抽检；Verifier 是筛查器而非终局裁判，不能替代 Reward v3、Canary 与 Final-200 门禁。
+- 结论：Step 1 放行进入 Step 2；不得用 19 题边界矿池直接训练，不得跳过门禁 1 的 chosen logp 监控。本轮无 GPU、无训练、无新评测，未改动冻结轨迹、盲评结果与模型权重。
+
+## 2026-11-25 RSI MVP Step 2：受限动作 + 分歧点分支采样完成
+
+- 新增 `local/step2_branch_sampler.py` 与 `local/step2_export_pairs.py`。流程：DPO-v1 基线 rollout → 定位首个分歧点（漂移/守卫拒绝/首个规格选择）→ 冻结前缀 → K=4 强制合法动作分支 → Verifier 筛选配对。Smoke Test 修复三处实现问题后才启动正式批次：set_adapter 返回值、前缀回放索引、hint 消息角色。最终 smoke 4/4 有效、峰值 2171 MiB、无 NaN/Inf/OOM。
+- 独立任务池来自 `grpo/train.jsonl`，排除 Final-200、dev 面板、历史 RSI/偏好对、16 题归因集与历史 pair 文件任务；按固定 SHA256 顺序取 24 题。本轮 24 题全部产生基线，96 条分支均为有效 Reward v3 终局。
+- 产出 21 对合格偏好对，覆盖 21 个不同任务：17 对 reward gap > 0，4 对 reward 相同但存在 drift 差异（按 Step 1 归因保留为轨迹效率信号）；平均 gap 0.8937，最大 1.85；chosen 硬违规与漂移均为 0，rejected 带 drift 标记 9 对，平均步数节省 1.9；峰值显存 2287 MiB，数值有限、无 OOM。
+- 证据目录 `arms/grpo/rsi-step2/run_20261125_142255/`：`manifest.json`、`baseline.jsonl`、`branches.jsonl`、`pairs.jsonl`、`verified-pairs.jsonl`、`export_summary.json`、`summary.json`、`step2_report.md`。21/21 对通过共享前缀校验；训练就绪文件 SHA-256 `be7dd72a3df30db0492f89c3a2ce09a27f8d97b13f6290dac3bb01208889d4c3`。
+- 外层 tee 因目录创建顺序未写出日志，但结构化数据完整。本轮未做 token 化、未开训练、未启动门禁 2/3，未改动 DPO-v1 权重；下一步需先经用户确认再进入 Step 3。
+
+## 2026-11-25 RSI MVP Step 3：训练脚本就绪，本地算力不足，服务器会话待启动
+
+- 用户确认“下一步继续做”。新增 `local/step3_incremental_dpo.py`：以 DPO-v1 为参考与增量起点，`DPO(β=0.1) - 0.1 × chosen_logp` 锚定损失；保留 FP32 NF4 + gradient checkpointing + SDPA，长序列可选 `save_on_cpu`；门禁 1 硬阈值为 chosen logp 跌幅 ≥ −0.10、dev margin 增益 ≥ +0.01、拒绝 rejected 单边暴跌的伪增益，失败早停且只选通过门禁的 epoch。
+- 本地完成 token 化：Step 2 的 21 对中 20 对通过对齐（1 对 `alignment_failed_or_too_long`），20 个独立任务；dev 仍用冻结 11 对，任务零重叠；最大输入 5524 tokens。产物在 `arms/grpo/rsi-step3/prepared/`：`train-pairs.jsonl` SHA-256 `d94b56f7…`、`tokenization.json`。
+- 本地 Smoke Test 两条路线均失败：CPU offload 时 WSL 7.6 GiB RAM 被进程 7.4 GiB anon-rss 触发 OOM killer；仅 GPU 时本地 6 GiB 显存耗尽抛 `torch.OutOfMemoryError`。按既有结论不设本地 GPU fallback，不缩短上下文硬跑。
+- 服务器准备完成：输入包上传为 `lllll188/verp-rsi-step3-inputs-v2`（`step3-inputs.zip` SHA-256 `de717e62…`），notebook `lllll188/verp-rsi-step3` 已推送（含 adapter/train 哈希校验与证据打包）。浏览器访问服务器站点持续 `ERR_CONNECTION_CLOSED`，私有 kernel 状态 API 403，故未能启动或核验会话；**本轮没有训练结果，门禁 1 未判定**。
+- 完整记录见 `arms/grpo/rsi-step3/step3_blocker_report.md`。网络恢复后的路径：服务器 T4 会话运行 cell → 下载 `step3-evidence.zip` → 读 `train_summary.json` 门禁 1；通过则归档候选但不替换 DPO-v1，失败则立即止损。全程不改动 DPO-v1 权重，19 题边界矿池不参与训练。
+
+## 2026-11-25 训练算力选型评估：T4 单卡足够，推荐 24 GiB + bf16 单卡（本地，无 GPU）
+
+- 结论先行：Step 3 训练**不需要双卡**。`local/step3_incremental_dpo.py` 的 `load_model` 固定 `device_map={"": 0}`，第二张 T4 全程闲置；20 对、约 40 步的规模不值得引入 DDP（每步梯度 allreduce 的通信与非确定性开销大于收益）。
+- 显存依据（实测外推，非新测量）：历史 DPO-v1 在 T4 16 GiB 上训练 12 对、序列 3625–4618 tokens，`peak_gib` 记录为 7.60；Step 3 为 20 对、序列 4030–5524 tokens（中位 4389、最长 5524）。激活随序列长度近似线性，最长样本外推约 +20%，预估峰值 **8–10 GiB**，16 GiB 仍有余量。`--offload` 是为本地 6 GiB 挤入而设，目标机 16 GiB 及以上应去掉，offload 会让训练慢 2–3 倍。
+- T4 的真实短板不是显存而是精度路径：T4 为 sm_75，**不支持 bf16**，因此只能走 `compute_dtype=float32`（FP32 约 8.1 TFLOPS）或 fp16（历史上出现非有限梯度）。结论是「显存够，但比 4090 慢约 6–10 倍」。
+- 推荐配置（按性价比排序）：
+  - 首选 **RTX 4090 24G 单卡**：bf16 原生，可把 `dtype` 与 `bnb_4bit_compute_dtype` 改为 `bfloat16` 并删除强制 `compute_dtype=float32` 的循环，痛点直接从根上消除；显存 2.4 倍余量；单价约 1.3–2.8 元/小时，训练 + dev 预计 20–30 分钟。
+  - 最省 **RTX 3090 24G 单卡**：约 0.9–1.0 元/小时，Ampere 支持 bf16，显存与 4090 相同、算力约一半，仍远快于 T4。
+  - 备选 **L4 24G / A10 24G**：数据中心卡、长跑稳定，单价 1.5–3 元/小时。
+  - 不建议 A100 40/80G 与 H100：NF4 权重仅约 1 GiB，24 GiB 已有 2.4 倍余量，溢价换不到收益。
+- 真正的算力瓶颈在门禁 2/3 而非训练：200 题双臂 rollout 约 4000 次 24k 上下文前向，T4 上约 10 小时、4090 上约 2–3 小时；按单价折算 4090 的**总成本反而更低**。若需再压墙钟，用「按题分片的多进程并行」，不要 DDP，且不改训练脚本。
+- 另租服务器的落地差异（相对既有 T4 notebook 包）：平台不自带 base 权重，需先 `hf download Qwen/Qwen3.5-2B --revision 15852e8c…` 到本地目录，再用 `--base` 覆盖 `DEFAULT_BASE`；脚本头部 `HF_HUB_OFFLINE=1` 与 `local_files_only=True` 保持不动即可；需上传的仅 `arms/grpo/rsi-step3/prepared/train-pairs.jsonl`（2.1 MB）与 `server-out/dpo-final669-evidence/adapter`（65 MB）。
+- 本轮为选型评估，无 GPU、无训练、无权重或数据变更，门禁 1 仍未判定。
+
+## 2026-11-25 本轮收尾：Step 3 挂起，交接单就绪
+
+- 用户指示「先收尾，等待下次开启训练」。Step 3 保持挂起：训练未启动、门禁 1 未判定、DPO-v1 权重与冻结轨迹未改动。
+- 新增交接单 `arms/grpo/rsi-step3/RESUME.md`：冻结资产哈希（train-pairs `d94b56f7…`、verified-pairs `be7dd72a…`、adapter `75377f13…`、dev `8dcdc391…`、输入包 `de717e62…`、base revision `15852e8c…`）、选型结论、动作序列（下权重 → 冒烟 → 正式训练）、门禁 1 判据与通过/失败分支、硬约束、开工前自检命令。下次新会话无上下文时可直接照此执行。
+- 一致性收尾：STATUS 追加后重算并更新 `SHA256SUMS`，全量校验 33/33 通过（此前 32 项本就匹配，仅 STATUS 因本轮追加而失配）。`README.md`、`docs/demo.md`、`docs/POSTTRAINING.md` 与冻结数字未改，无需同步。
+- 本轮无 GPU、无训练、无评测、无提交推送；工作区仅 `STATUS.md` 与 `SHA256SUMS` 两处文档改动，按既有惯例不入代码提交。
+
+## 2026-11-25 Step 3 服务器上传包就绪（尚无训练）
+
+- 用户指示先把服务器要上传的东西打包。生成新机器可直接用的自包含包 `arms/grpo/rsi-step3/step3-server-upload.zip`：68,326,943 字节，SHA-256 `531f978231d290b05fdeddc6998a2b59d1650dd08e9915f7915f9d645ac10635`；包内根目录 `verp-rsi-step3-server-upload/`，共 56 个条目（54 项数据/脚本 + README + SHA256SUMS），其中 55 项进入包内校验清单。
+- 包内保留脚本期望的目录层级：`local/step3_incremental_dpo.py`、`arms/grpo/rsi-step3/prepared/{train-pairs.jsonl,tokenization.json}`、`arms/grpo/rsi-step2/run_20261125_142255/verified-pairs.jsonl`、`server-assets/dpo-final669-inputs/pairs/dev-pairs.jsonl`、`server-assets/pair_examples.py`、`server-assets/src/shopping_grpo/`、`server-out/dpo-final669-evidence/adapter/`。目的是换机器后不必依赖旧 notebook 里的脚本和 dev 集；README 内含解压自检、依赖版本、基座下载、`--smoke` 与正式训练命令、结果打包和门禁 1 判据。
+- 新增可复现打包脚本 `local/package_step3_upload.py`（SHA-256 `f019975e0824e1a94f2144c3cd85c024c4f6285b113cca62831a1fe11a7b61ac`），显式列文件、排除 `__pycache__`/`.pyc`、冻结哈希前置校验、写包后从 zip 内重读校验；配套清单 `arms/grpo/rsi-step3/step3-server-upload-manifest.json` SHA-256 `1d770f5b27c239be1c5b7d0457687430e7dd9f0ca94562318c7710b8c573c2b3`。
+- 独立复核：`unzip -t` 无错误；临时解压后 `sha256sum -c SHA256SUMS` 为 55/55 OK；关键三项分别等于冻结值 `d94b56f7…`（train 20 行）、`8dcdc391…`（dev 11 行）、`75377f13…`（adapter 权重）；包内无缓存、字节码或凭据文件。
+- `RESUME.md` 已同步新增资产行、解压路径、带显式 `--pairs/--dev/--adapter` 的命令与新的自检方式。Step 3 仍未启动、门禁 1 未判定，DPO-v1 权重与冻结轨迹未改动；本轮无 GPU、无训练、无上传动作。
+
+## 2026-11-25 Step 3 服务器调试复盘：错误判断与根因（用户要求留档）
+
+用户要求把本轮我输出过的错误判断逐条记录并说明原因。以下如实复盘；不改动任何结论或权重。（后续进展见下一节：根因已定位，门禁 1 已判定为**未通过**。）
+
+| # | 我给出的错误判断 / 动作 | 实际事实 | 为什么错 |
+| --- | --- | --- | --- |
+| 1 | 选卡时断言「4080 SUPER 官方 16 GB，你写的 32 GB 大概率是主机内存」 | `nvidia-smi` 显示 32760 MiB，就是 32 GB 显存版 | 拿消费级公版规格推断用户机器，没有先读设备实测；虽写了兜底条件，主判断仍误导 |
+| 2 | 首次 OOM 归因为「`logits_to_keep` 的 tensor 形式不被支持，物化全词表 logits」 | 拉取该 commit 源码确认 int/tensor 均支持，`slice_indices` 在 `lm_head` 前切片 | 采信交接单提示后未验证源码就下断言，属于确认偏误；补丁无害但非根因 |
+| 3 | 第二次 OOM 归因为「`use_reentrant=True` 梯度检查点没生效」，改成非重入式 | 改后仍在 MLP/q_proj 阶段 OOM；peft 0.22 实际会映射弃用参数 | 从堆栈推测而未测量检查点标志和显存构成，把「可能」写成「根因」 |
+| 4 | 建议 `--offload`，依据是 `free -h` 的 477 GiB 可用 | 容器 cgroup `memory.max` 仅 `62277025792`（约 58 GiB），进程被 `Killed` | 用宿主机内存代替容器限额；容器里应先读 cgroup |
+| 5 | HF 下载慢先归因镜像单连接限速，并推荐 `HF_HUB_ENABLE_HF_TRANSFER=1` 禁 Xet | 该环境变量已废弃；真正提示是 HF 侧 30 天出口额度限流，禁 Xet 后进度从 0 重启 | 没完整读终端里的 quota 警告；推荐已废弃参数，也没先验证续传行为 |
+| 6 | 认为 `TORCH_CUDA_ARCH_LIST=8.9` 能让 causal-conv1d 只编译 sm_89，并两次判断「只剩最后一个架构，马上完成」 | 该包忽略此变量，仍编译 9 个架构，最终 bwd `.o` 未生成、编译失败 | 没核对 setup.py 行为；用 `ps` 快照乐观推断进度 |
+| 7 | 用 `--no-deps` 装 `flash-linear-attention` | 真正实现在依赖包 `fla-core`，导致 `fla` 为空命名空间、`fla.modules` 不存在 | 为避开依赖解析擅自加 `--no-deps`，没看 `pip show` 的 `Requires:` |
+| 8 | 手写 `causal_conv1d` stub 时假设输入 `[B,L,D]` 并转置 | 实际是 `[B,D,L]`（channels-first），`groups` 变成序列长度而报错 | 按概念记忆实现，没核对调用点张量布局；应在 stub 里打印一次 shape |
+| 9 | 为「保持冻结协议可比性」一直拒绝 bf16，直到 FP32 路径反复失败 | 4080 SUPER 原生 bf16，`RESUME.md` 2.4 本就预留了 bf16 逃生口 | 把协议 purity 置于可行性之上，未在 FP32 第二次失败后启用已批准的 contingency |
+| 10 | 反复「一个补丁+一句确定根因」地推进，导致用户经历十余次失败 | 应一次性采集诊断：cgroup 限额、检查点标志、logits shape、注意力后端、库版本、逐点显存 | 缺少 upfront instrumentation；每次都以单一假设替代测量 |
+
+共同根因：锚定于首个合理解释并过早断言；用推测代替源码/运行时验证；忽略完整告警文本；把宿主机当容器；为图省事改安装方式；在方案不可行时未及时启用已批准的备选路径。改进做法：先采集可证伪的证据，再下结论；每次只说「待验证假设」，验证后再定根因。
+
+## 2026-11-25 Step 3 结案：根因、冒烟通过、门禁 1 未通过（止损）
+
+### 1. 真正的根因（一处，实测确认）
+
+`--smoke` 分支在 `evaluate()` 之后直接调用 `train_step`，而 `evaluate()` 内部设了 `model.eval()` 且未还原；`model.train()` 只写在正式训练的 `for epoch` 循环里（原脚本第 345 行），smoke 分支在第 342 行就 `return`，永远走不到。
+
+transformers 的层内激活检查点只在 `self.training` 为真时才走 checkpoint 分支。因此 smoke 全程是 eval 模式 → 24 层激活全量保留 → 无论检查点参数怎么改都不生效。此前对 `logits_to_keep`、`use_reentrant`、`--offload`、`causal_conv1d`、`fla` 的所有判断都不是主因（其中 `fla-core`、stub 布局修正属于真实缺陷，但只影响能否加载与运行，不影响显存拐点）。
+
+实测（同一模型、同一 5524 token 样本、含 backward，`torch.cuda.max_memory_allocated`）：
+
+| 模式 | 2048 tokens | 4096 tokens | 5524 tokens |
+| --- | --- | --- | --- |
+| eval（smoke 实际状态） | 14.10 GiB | 27.68 GiB | OOM（>31 GiB） |
+| train（正式训练状态） | 3.82 GiB | 5.82 GiB | **7.81 GiB** |
+
+同一实测还证明我此前加的 `torch.utils.checkpoint.checkpoint(logp, ...)` 外层包装完全冗余（7.81 对 7.85 GiB），已移除。
+
+### 2. 落地改动（服务器脚本 `local/step3_incremental_dpo.py`）
+
+- `train_step()` 首行加 `model.train()`，并写注释说明 eval 模式会关闭层内检查点。这是**唯一**影响显存拐点的改动。
+- 移除我此前加的 `torch.utils.checkpoint` 外层包装，恢复为直接调用 `logp`。
+- 保留项（均不改 DPO 目标函数）：`logits_to_keep` 用 int 形式并在末位切片（与 tensor 形式数值等价，label/ids 对齐检查仍在）；层内检查点用非重入式；4bit 计算精度为 bf16（`RESUME.md` 2.4 已批准的 contingency）。
+- 备份：`.oom-bak` / `.gc-bak` / `.fp32-bak` / `.ckpt-bak` / `.smoke11-bak` 逐级留在服务器 `local/`。
+
+### 3. 冒烟结果（`/root/out/smoke12`，退出码 0）
+
+- `peak_gib = 8.52`、`finite = true`、`cpu_offload_tensors = false`（**未使用 `--offload`**）。
+- 两步：`chosen_logp` −0.2021 / −0.1364，`rejected_logp` −0.7067 / −0.7707，`grad_norm` 0.5629 / 0.4579。
+
+### 4. 正式训练结果（`/root/out/step3`，2 epoch 请求，1 epoch 后止损）
+
+- 20 步 / 20 对，`train_loss = 0.7262`，`peak_gib = 9.01`，`lr = 5e-06`、`beta = 0.1`、`chosen_nll = 0.1`、`seed = 20261125`。
+- dev 11 对：`mean_margin = 0.2268`、`margin_delta = **−0.00553**`（阈值 ≥ +0.01）、`wins 10 → 10`、`win_flips = 0`、`chosen_logp_delta = +0.00541`、`rejected_logp_delta = +0.01094`。
+- `gate1.passed = false`，唯一原因 `dev_margin_below_threshold`；`stop_reason = gate1_dev_margin_below_threshold`；`acceptance = {gate1_passed_epochs: [], selected_epoch: null, accepted: false}`。
+- 只跑 1 个 epoch 是脚本设计：门禁未通过即 `break`，已核对源码第 383 行 `else: stop = ...; break`。
+
+### 5. 结论与判读
+
+- **门禁 1 未通过 → 止损**。Step 3 不产出候选，**DPO-v1 仍是唯一交付基线**，其权重与冻结轨迹未被替换（输入侧 `adapter_weights_sha256` 仍为 `75377f13…`）。
+- 现象性质不是「崩坏」而是「无信号」：`chosen` 未跌破 −0.10 地板，胜负数无翻转；`chosen` 与 `rejected` 的 logp 同时小幅上升，`rejected` 多涨 0.0055，故 margin 微降。20 对 / 1 epoch / lr 5e-6 的更新量不足以移动 dev margin。
+- **需登记的精度口径**：本轮 4bit 计算精度为 bf16，DPO-v1 基线为 FP32 compute。门禁 1 用的是同一 run 内训练前后的 delta，精度不改变 delta 的方向性判读；但 `mean_margin = 0.2268` 这一绝对值不与 DPO-v1 的历史记录直接可比。
+
+### 6. 证据
+
+- `server-out/step3-evidence.zip`（60 MB，SHA-256 `8f5e196f5695b28956113e7a3c9c55671f231f820905dd4e229797c78097e59d`），含 `step3/`（`train_summary.json`、`steps.jsonl`、`epoch-1/adapter`、`tokenization.json`）、`smoke12/smoke.json` 与两份完整日志。
+
+## 2026-11-25 Step 3 完整训练（2 epoch 跑满）与过拟合结论
+
+用户在结案后要求「改 bf16、跑完整训练」。核对后：服务器脚本已是 `dtype=torch.bfloat16` + `bnb_4bit_compute_dtype=torch.bfloat16`，**bf16 无需再改**；真正需要改的是早停——原逻辑在首个 epoch 门禁未过即 `break`。
+
+### 1. 唯一改动
+
+`main()` 的 epoch 循环末尾，未通过门禁时不再 `break`，改为：中间 epoch 仅打印 `GATE1_EPOCH_FAILED` 并继续，只有最后一个 epoch 才写 `stop_reason`。**门禁阈值、判据、数据、lr、bf16 精度全部不变**。备份 `local/step3_incremental_dpo.py.earlystop-bak`。
+
+### 2. 结果（`/root/out/step3-full`，退出码 0，耗时 3 分 25 秒，GPU 峰值 9.01 GiB）
+
+| epoch | train_loss | 训练侧 mean margin | dev mean_margin | dev margin_delta | wins | flips | chosen_logp_delta | rejected_logp_delta | gate1 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 0.7262 | 0.2371 | 0.2268 | −0.00553 | 10 → 10 | 0 | +0.00541 | +0.01094 | 不通过（dev_margin_below_threshold） |
+| 2 | 0.7025 | **0.4156** | 0.2257 | −0.00662 | 10 → 10 | 0 | +0.00698 | +0.01360 | 不通过（dev_margin_below_threshold） |
+
+- `stop_reason = gate1_dev_margin_below_threshold`，`acceptance = {gate1_passed_epochs: [], selected_epoch: null, accepted: false}`。
+- 逐步统计（`steps.jsonl`）：DPO loss 均值 0.6903 → 0.6815，训练侧 margin 0.2371 → 0.4156（接近翻倍）。
+
+### 3. 结论：这是过拟合，不是「无信号」
+
+第 2 个 epoch 把**训练侧 margin 从 0.24 抬到 0.42**，但 **dev margin 从 0.2268 掉到 0.2257**。也就是说 20 对数据确实推动了策略，但移动是**逐对特异**的，没有泛化到 dev 11 对；两个 epoch 的 dev margin_delta 都是负向（−0.0055 → −0.0066），且 rejected 涨幅（+0.011 → +0.014）持续大于 chosen（+0.005 → +0.007）。
+
+因此：
+- **门禁 1 仍然不通过 → 维持止损**，Step 3 不产出候选，**DPO-v1 仍是唯一交付基线**（权重 `75377f13…` 未变）。
+- 继续加 epoch 不可行：趋势是 dev margin 单调下降，跑更多轮只会加深过拟合。要改变结论必须动**数据侧或优化侧**（更多偏好对、提高 lr 让 20 对产生更强但更泛化的方向、或降低对 rejected 的连带抬升），而不是继续在同一 20 对上迭代。
+- 精度口径不变：本轮 bf16 compute，DPO-v1 为 FP32 compute；门禁用同 run 内训练前后 delta，方向判读不受影响，`mean_margin` 绝对值不与历史记录直接可比。
+
+### 4. 证据
+
+- `server-out/step3-full-evidence.zip`（119 MB，SHA-256 `c46669b27d8519de168f8851cd2932dbf7f5a8a469695e3fec8ed5a284c4198b`）：含 `step3-full/`（两个 epoch 的 adapter、`train_summary.json`、`epoch-{1,2}/epoch_summary.json`、`steps.jsonl`）、`smoke12/smoke.json`、完整日志。
+- 上一轮的 1 epoch 早期止损版证据保留在 `server-out/step3-evidence.zip`（`8f5e196f…`），两轮可对照。
+
+## 2026-11-25 对外复核报告：RSI Step 3 结案（提交 Gemini）
+
+- 用户要求输出给 Gemini 的报告。新增自包含复核件 `arms/grpo/rsi-step3/REPORT-TO-GEMINI.md`：不依赖本地文件即可判断，涵盖背景与 RSI 三步链路、预注册门禁、冻结资产哈希、服务器实跑配置、显存根因实测表、2 epoch 结果、过拟合判读、10 条错误判断留档、复现命令、当前状态。
+- 报告把 6 个待决问题前置并标注我方倾向，便于直接反驳：数据量是否为泛化主约束、lr/β/epoch 是否应重设、仅监督分歧 span 是否只能学局部 token、`chosen_nll=0.1` 锚定项是否同步抬高两侧 logp 从而压平 margin、dev 11 对上 `+0.01` 阈值是否低于数值噪声、RSI 应继续小步增量还是并入偏好池/转在线 RLOO。
+- 新增两处待验证内容，均显式标注为假设而非结论：一是锚定项经共享前缀同时抬高 chosen/rejected、rejected 因初始 logp 更低涨得更多的机制假设；二是本轮未保存逐对 dev margin 与逐 token 位置分解，导致该假设无法就地证伪（instrumentation 缺口）。
+- 复核了包内两个 epoch 的 adapter 权重哈希：ep1 `5f3dd39839846007ae43d1a5789ba009530a89bfcde24526d41266702b740881`、ep2 `996a7de7944b7f06df6be2b171d90b2d5984e72abdb08f92e70b6ca5331f9026`（各 67,332,688 B），与正文留档一致。
+- 结论未变：门禁 1 未通过、止损维持、DPO-v1 仍为唯一交付基线。本轮为文档产出，无 GPU、无训练、无评测、未改权重与数据。
+
+## 2026-11-25 锚定项消融：门禁 1 反转通过（候选待门禁 2）
+
+外部复核（Gemini）对结案报告给出 Q1–Q6 意见，其中 Q4 判定「`−0.1 × chosen_logp` 锚定项是最优先、最低成本的必做消融」。按此执行，结论发生反转。
+
+### 1. 脚本改造（`local/step3_incremental_dpo.v2.py`，`181deca7…`）
+
+在服务器验证版基础上增加：`--chosen-nll`（锚定项权重，0 即纯 DPO）、`--seed`、`--compute-dtype {bfloat16,float32}`（只改 4bit 累加精度，用于噪声对照）、`--eval-only`（只跑 dev 前向）、`--label-flip`（随机标签置换，已实现未运行）。同时把 dev 逐对 before/after 落盘为 `epoch-N/dev_delta.json`，补上结案报告 §7.1 指出的 instrumentation 缺口。
+
+### 2. 结果（同一 20 对、同一 dev、lr 5e-6、β 0.1、bf16）
+
+| run | seed | epoch | dev margin_delta | chosen Δ | rejected Δ | 正/负 | gate1 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 原配置 chosen_nll=0.1 | 20261125 | 1 / 2 | −0.00553 / −0.00662 | +0.0054 / +0.0070 | +0.0109 / +0.0136 | — | 均不通过 |
+| 消融 chosen_nll=0.0 | 20261125 | 1 | +0.005917 | −0.000045 | −0.005961 | 9/2 | 不通过 |
+| 消融 chosen_nll=0.0 | 20261125 | 2 | **+0.013382** | −0.000876 | −0.014258 | 10/1 | **通过** |
+| 同种子复跑 | 20261125 | 2 | +0.013382（逐对最大差 0.0） | 同上 | 同上 | 10/1 | 通过 |
+| 新种子 | 20261126 | 2 | **+0.012506** | −0.000853 | −0.013359 | 9/2 | **通过** |
+
+- 机制确认：去掉锚定项后 chosen 基本不动、rejected 稳定下降；原配置里 rejected 反向上移 +0.011/+0.014，正是锚定项经共享前缀同时抬高两侧的结果。结案报告中的机制假设由「未验证」转为「已证实」。
+- 候选 adapter：首跑 ep2 `eea0300fe41fedf651b09b56929c874f4f35490bf1002d6cbb59885234b767df`；新种子 ep2 `b2e91950ddbc440aaaeb657677c8329d5e7a881e797d08492d0a7ed3580e5df7`。**均不替换 DPO-v1**。
+
+### 3. 数值噪声对照（同权重、同 dev，只改 4bit 累加精度）
+
+bf16 vs fp32：均值 margin 0.232331 / 0.233261，逐对差均值 +0.000930、最大 0.003585，CI95 含 0。噪声比门禁阈值 +0.01 小一个数量级以上，故原 −0.0055 与消融 +0.0134 都不是浮点抖动。
+
+### 4. 三条限定（不得省略）
+
+- **dev 11 对只覆盖 8 个独立任务**（6501 / 20124 / 22405 各 2 对）。按任务聚类的 CI95 为 [+0.0080, +0.0216] 与 [+0.0073, +0.0206]，**下界均低于 +0.01**：点估计过线，区间未稳固。
+- `wins` 两次都保持 10→10、零翻转；增益来自 rejected 概率下降，不是救回失败题。
+- 属**事后配置比较**（0.1 两次失败、0.0 三次过线），两次独立种子只降低不能消除多重比较风险。因此定性为「Step 3b：去锚定项纯 DPO 在同一门禁下边际过线」，不是「Step 3 原配置通过」。
+
+### 5. 合并偏好池质检（32 对 = v1 12 + RSI 20）
+
+新增 `local/audit_merged_pool.py`（适配本项目嵌套结构，非外部清单假设的扁平字段）：静态 <1 s，前向 56 s。结果：结构/label 对齐 0 违规；与 dev-11 及两批之间任务零重叠；超长 0；效率/防漂移对 4/32 = 12.5%（≤20%）；len(chosen)−len(rejected) 均值 +1.75、chosen 更短仅 3.1%；起点前向 32/32 chosen 胜、无 NaN。
+两处告警：①监督 span 中位 v1 38（32–87）vs RSI 131.5（115–247），比值 3.46×；②task 16840 出现 2 对，经核为 message_index 4（`open_product` 选品）与 6（`select_option` 选色）两个不同决策点，属 step-level 偏好结构，不是重复样本。
+关键发现：RSI 20 对在 DPO-v1 起点上初始 margin 中位仅 **0.074**，远低于 v1 的 0.267 —— 这批新对是 DPO-v1 尚未区分开的难样本，信息增量高。
+报告与数据：`arms/grpo/dpo-v2-pool-audit/{pool_audit.json,pool_audit.md,pool_audit_forward.json,pool_audit_forward.md}`。
+
+### 6. 对外部三份方案的审查结论（写入 `REPORT-TO-GEMINI-ROUND2.md`）
+
+- 外部质检脚本**不能直接跑**，三处硬不兼容：字段为嵌套而非扁平；模型类须 `AutoModelForMultimodalLM`；必须用 `logits_to_keep=K+1` 尾部切片（全序列 logits 会 OOM）。
+- 单边 hinge 惩罚（threshold −0.05）在当前数据上**恒为 0**：实测 chosen Δ 仅 −0.0009，`relu(−0.05+0.0009)=0`，等价于纯 DPO。暂不引入。
+- 「单任务最多 1 对」规则不适用本项目（step-level 偏好），按轨迹去重会删掉合法多步监督。
+- 「span 差异造成梯度尺度失衡」不成立：`cross_entropy` 默认 mean，每样本等权；真实风险是监督范围不同（单步决策 vs 短段规划）。
+- 外部「独立增量 DPO 需 80–150 对」的判断被实测推翻：同样 20 对去掉锚定项即可过门禁 1，此前失败源于反向正则项而非数据量。
+
+### 7. 未核项与证据
+
+- **未核**：Final-200 Clean 与 19 题边界矿池的任务级重叠（本地无单文件清单）；SFT-669 起点上的前向分布（本轮用 DPO-v1 起点）；随机标签置换 null（参数已实现未跑）。
+- 证据：`server-out/step3-anchor-ablation-evidence.zip`（124,585,596 B，`fbdd6f8e5535a375ff803bd22c38c0a5d2bb5ef2960c0ab94fde6d72b93cf3f6`），含三个 run 的逐对 `dev_delta.json`、`dev_eval.json`、日志与首跑 ep2 adapter。
+- 分析：`local/analyze_anchor_ablation.py`（含按对与按任务聚类两种 bootstrap、符号检验），产物 `server-out/step3-anchor-ablation/anchor_ablation_analysis.{json,md}`。
+- 下一步：门禁 2（dev-16 + 16 题独立新验证集同题配对，候选 `eea0300f…` vs DPO-v1）需用户确认 GPU 预算；未通过再考虑合池重训 DPO-v2。本轮 GPU 使用约 12 分钟，未改 DPO-v1 权重与冻结数据。
+
+## 2026-11-25 阶段一红线闭环、门禁 2 工具自检、触发钩子适配
+
+外部方案（Gemini）给出三份代码：阶段一红线脚本、门禁 2 汇总脚本、在线触发钩子。按项目真实数据结构重写并实跑，结论如下。
+
+### 1. 阶段一红线：已闭环，但缺一个源
+
+新增 `local/check_stage1_redlines.py`，从项目真实产物取 id（不是外部脚本假设的 `data/eval/*.jsonl`）：
+
+| 源 | n | 来源 |
+| --- | --- | --- |
+| final200 | 200 | `final-clean-audit/blind_map_20261124.json` 的 `positions` 键 |
+| dev16 | 16 | `sft669-dev16-freeze.json` 的 `tasks[].task_id` |
+| dev11 | **8** | `dpo-final669-inputs/pairs/dev-pairs.jsonl`（11 对只覆盖 8 个任务） |
+| flip7 | 7 | 交换复跑 `inconsistent_keys`，经 prompts 包映射 |
+| sft_stable12 | 12 | `step1_calibration_report.md` 人工归因表 |
+| boundary19 | 19 | flip7 ∪ sft_stable12，已验证 **⊂ final200** |
+
+去重后共 224 个红线 id，写入 `arms/grpo/rsi-step3/frozen_ids.json`（`union_sha256 7f818e8b…`）。检查结果：`v1_12`（12 对 / 11 任务）与 `rsi_20`（20 对 / 20 任务）与全部红线源**零重叠**，两批之间也零重叠；DPO-v1 adapter 哈希 `75377f13…` 通过。
+
+**命名空间陷阱已实证**：翻转题在判定件里记作 `agent_04:1` 一类，不是 task_id，直接求交集会假通过。脚本通过 prompt 包映射为 7377 / 7424 / 9433 / 11213 / 14857 / 15109 / 21614 后再比对。
+
+**缺口**：**canary16 不存在**。门禁 2 的 32 题目前只有 dev-16 的一半，另 16 题需要新建并冻结；脚本以 `[MISSING]` 显式报出，不静默跳过。
+
+### 2. 门禁 2 工具：用历史数字做回归自检，并修正一条判定规则
+
+新增 `local/eval_gate2_paired.py`，读项目自己的 rollout 记录（`trajectory_id/task_id/arm/final_reward/steps/blocked_tool_calls`），不依赖外部脚本的 `reward_v3` 假设。口径：strict = `final_reward ≥ 0.999`；purchase 用 `≥0.549` 代理；drift 用「未 strict 且步数 ≥35」代理，均已在报告头标注为代理。
+
+用 Final-200 的 m0（SFT-669）vs a2（DPO-v1）做 `--self-test`，复现归档数字：joint pass 126 / joint fail 68 / 正向翻转 5 / 负向 1，McNemar p=0.21875，Reward 均值差 +0.0406、聚类 CI [+0.0070, +0.0793]，与历史记录一致。
+
+自检同时暴露外部规则的缺陷：原规则「blocked/drift 任一增加即 FAIL」会把这次 **Reward 显著为正（CI 不含 0）、strict +4** 的结果判成退化，仅因 blocked 由 8 变 10。已改为：仅当 strict 下降且 McNemar p<0.05、或 Reward 差 CI 上界为负，才判 `FAIL_REGRESSION`；blocked/drift 的增加降为观察项。改后同一数据判 `PASS_NET_WIN`，与 DPO-v1 当年过审归档的结论一致。
+
+产物：`arms/grpo/gate2-eval/dryrun-m0-a2/{gate2_report.md,gate2_summary.json}`。**注意这是工具自检，不是门禁 2 结果**：门禁 2 需要 `eea0300f` 与 DPO-v1 在同一 32（现为 16）题上的真实双臂 rollout，目前尚未产出。
+
+### 3. 触发钩子：不做在线版，只做接口适配
+
+核对 `local/step2_branch_sampler.py` 后确认：离线流程已经具备「跑 baseline → `divergence_step()` 定位首个分歧 → 冻结前缀 → 分支采样 → 落 branches.jsonl」的完整能力；在线钩子的 `before_step/after_step` 与 `pending_triggers.jsonl` 会重复这套逻辑，并引入第二种记录格式，慢循环无法直接读。
+
+因此只落 `local/trigger_hook_adapter.py`：保留三项确有价值的能力——fail-closed 红线拦截、`(task_id, message_index)` 去重、带 fsync 的原子追加——并把记录整理成 `step2_export_pairs.py` 可消费的 batches 形态（`drain_pending`）。自测通过：frozen 任务返回 None、重复 append 返回 False、重载后 seen=1、drain 后 pending 清空。Windows 下无 `fcntl` 时显式告警「append is not process-safe」，不静默降级。
+
+状态标注：**仅适配层，未接任何在线服务，未跑真实流量**。
+
+### 4. 下一步
+
+1. 先补 canary-16：从未使用的任务池取 16 题冻结，写入 `arms/grpo/rsi-step3/canary16-freeze.json`，重跑阶段一脚本使其纳入红线。
+2. 再跑门禁 2 的真实双臂 rollout（`eea0300f` vs DPO-v1，16+16 题），用 `local/eval_gate2_paired.py` 汇总；届时 `--self-test` 不必再跑。
+3. 本轮为 CPU 侧脚本与校验，无 GPU、无训练、未改权重与冻结数据。
+
+## 2026-11-25 Canary 抽样前置检查与门禁 2 判定确认
+
+- 闭环采用离线批量采样与异步慢循环。Canary 抽样前排除 224 个现有红线任务、v1_12、rsi_20 和 SFT-669 训练任务。SFT-669 在固定源训练集上经长度过滤保留 669 条，排除时使用经 SHA-256 验证的全部 1090 个源训练任务。阶段一脚本验证 16 个唯一 ID，并在发现重叠时拒绝写入冻结清单。SFT 和 Final-200 重叠拒绝已用临时夹具验证。
+- 32 题判定回归覆盖严格成功净降 1～5 题且 Reward 差置信区间全正的情形，均为 `TIE_INCONCLUSIVE`。严格成功正向 0、负向 6 时双侧精确 McNemar p=0.03125，判 `FAIL_REGRESSION`。Reward 差置信区间上界小于 0 仍独立触发止损。通过要求严格成功不降且 Reward 差置信区间下界大于 0，blocked/drift 继续作为观察项。
+- 本轮范围为两条前置确认，canary-16 和候选双臂 rollout 待执行。分档命令 `tier_decision.py --files 3 --gate stable` 返回 T3，原因是 T1 第二轮暂停，实际改动为检查脚本和本交接。
+
+## 2026-11-25 门禁 2 本地 CPU 准备
+
+- Canary-16 以种子 20261127 从 ShopSimulator GRPO 任务列表抽取。独立复核发现验证集首版混入 11 个历史 rollout 任务，已按历史轨迹、训练集、偏好对和已知面板过滤后重新冻结，原池 1050、净池 871。红线检查退出 0，合计 240，v1_12 与 rsi_20 零重叠，DPO-v1 权重哈希为 75377f13cd4d855271042d57e9e0d7cd7ed227f70b0848e5baa147c8384efec2。
+- 两臂单独加载完整 LoRA，各自启动模拟器。CPU 预检核对候选和基线权重、32 题面板和冻结参数。汇总严格匹配两份冻结清单、种子和唯一记录。32 题三个判定用例与历史 Final-200 回归通过。
+- [上机手册](GATE2-RUNBOOK.md) 收录双臂和 A/B 命令，[上传哈希](GATE2-UPLOAD.SHA256SUMS) 47 项已复算。本地验证还覆盖 Python AST、Bash 语法、32/32 汇总和重复题拒绝。门禁 2 真实样本及诊断耗时尚无服务器证据。本地准备阶段未启动训练或 rollout，未上传、暂存或提交。
+- 分档依据 `tier_decision.py --files 7 --cross-module --gate stable` 返回 T3。计划计数为 7，最终归档清单为 8 个文件，另有从证据包提取的两份本地候选 adapter 文件，按仓库规则忽略。
