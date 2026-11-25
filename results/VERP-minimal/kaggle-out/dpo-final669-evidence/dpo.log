@@ -1,42 +1,0 @@
-PAIRS train=12/11tasks dev=11 gate={'min_train_pairs': 8, 'min_train_tasks': 3, 'min_dev_pairs': 2, 'min_dev_tasks': 1}
-ADAPTER weights=965b3095672a5286289bea4cd13d2035e9784aa13c5a153f6fa248196e590f99 config=e7a27758263ac86bfcbbf29c33e22c322a0068684e257ea6e0b24e4c532b927c
-[transformers] The fast path is not available because one of the required library is not installed. Falling back to torch implementation. To install follow https://github.com/fla-org/flash-linear-attention#installation and https://github.com/Dao-AILab/causal-conv1d
-Loading weights:   0%|          | 0/617 [00:00<?, ?it/s]Loading weights:   0%|          | 1/617 [00:00<09:33,  1.07it/s]Loading weights:   1%|          | 6/617 [00:01<01:43,  5.93it/s]Loading weights:   4%|▎         | 22/617 [00:01<00:23, 25.60it/s]Loading weights:   6%|▋         | 40/617 [00:01<00:11, 49.05it/s]Loading weights:  10%|▉         | 61/617 [00:01<00:07, 75.91it/s]Loading weights:  13%|█▎        | 80/617 [00:01<00:05, 96.03it/s]Loading weights:  16%|█▌        | 96/617 [00:01<00:04, 109.91it/s]Loading weights:  18%|█▊        | 114/617 [00:01<00:03, 126.04it/s]Loading weights:  21%|██▏       | 132/617 [00:01<00:03, 139.13it/s]Loading weights:  24%|██▍       | 149/617 [00:02<00:03, 147.25it/s]Loading weights:  28%|██▊       | 171/617 [00:02<00:02, 166.00it/s]Loading weights:  31%|███       | 190/617 [00:02<00:02, 172.65it/s]Loading weights:  34%|███▍      | 209/617 [00:02<00:02, 170.26it/s]Loading weights:  38%|███▊      | 234/617 [00:02<00:02, 188.48it/s]Loading weights:  41%|████      | 254/617 [00:02<00:02, 179.34it/s]Loading weights:  45%|████▍     | 277/617 [00:02<00:01, 189.52it/s]Loading weights:  48%|████▊     | 297/617 [00:02<00:01, 187.41it/s]Loading weights:  51%|█████▏    | 317/617 [00:02<00:01, 177.39it/s]Loading weights:  62%|██████▏   | 382/617 [00:03<00:00, 304.09it/s]Loading weights:  73%|███████▎  | 448/617 [00:03<00:00, 400.48it/s]Loading weights:  84%|████████▍ | 518/617 [00:03<00:00, 485.10it/s]Loading weights:  96%|█████████▌| 590/617 [00:03<00:00, 545.33it/s]Loading weights: 100%|██████████| 617/617 [00:03<00:00, 178.22it/s]
-MODEL_LOADED
-EVAL reference-train 10/12
-EVAL reference-train 12/12
-EVAL m0-dev 10/11
-EVAL m0-dev 11/11
-[transformers] `use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
-STEP epoch=1 n=1 loss=0.693147 grad=0.2239
-STEP epoch=1 n=2 loss=0.692567 grad=0.3066
-STEP epoch=1 n=3 loss=0.693108 grad=0.1435
-STEP epoch=1 n=4 loss=0.692996 grad=0.1464
-STEP epoch=1 n=5 loss=0.693134 grad=0.1278
-STEP epoch=1 n=6 loss=0.692703 grad=0.1995
-STEP epoch=1 n=7 loss=0.692280 grad=0.3681
-STEP epoch=1 n=8 loss=0.692560 grad=0.0970
-STEP epoch=1 n=9 loss=0.693339 grad=0.2372
-STEP epoch=1 n=10 loss=0.693361 grad=0.1595
-STEP epoch=1 n=11 loss=0.691374 grad=0.2659
-STEP epoch=1 n=12 loss=0.691624 grad=0.2344
-EVAL dev-epoch-1 10/11
-EVAL dev-epoch-1 11/11
-EPOCH {"epoch": 1, "steps": 12, "train_loss": 0.69268266359965, "mean_margin": 0.19307923029092225, "margin_delta": 0.028888387774879284, "wins": 9, "initial_wins": 9, "win_flips": 0, "chosen_logp_delta": -0.00039408457550135523, "rejected_logp_delta": -0.029282472350380638}
-STEP epoch=2 n=1 loss=0.687122 grad=0.3326
-STEP epoch=2 n=2 loss=0.690556 grad=0.1722
-STEP epoch=2 n=3 loss=0.683681 grad=0.2719
-STEP epoch=2 n=4 loss=0.689578 grad=0.2318
-STEP epoch=2 n=5 loss=0.688382 grad=0.2485
-STEP epoch=2 n=6 loss=0.691509 grad=0.1821
-STEP epoch=2 n=7 loss=0.690873 grad=0.1002
-STEP epoch=2 n=8 loss=0.683832 grad=0.2270
-STEP epoch=2 n=9 loss=0.692615 grad=0.1935
-STEP epoch=2 n=10 loss=0.688168 grad=0.2531
-STEP epoch=2 n=11 loss=0.686951 grad=0.1880
-STEP epoch=2 n=12 loss=0.690265 grad=0.3267
-EVAL dev-epoch-2 10/11
-EVAL dev-epoch-2 11/11
-EPOCH {"epoch": 2, "steps": 12, "train_loss": 0.6886275410652161, "mean_margin": 0.23320579647340559, "margin_delta": 0.06901495395736261, "wins": 10, "initial_wins": 9, "win_flips": 1, "chosen_logp_delta": -0.0036199441687627273, "rejected_logp_delta": -0.07263489812612534}
-Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
-FINAL {"method": "SFT-669 step-level DPO", "source": "verified concurrent pairs", "seed": 20261124, "beta": 0.1, "lr": 5e-06, "max_epochs": 2, "stop_reason": "max_epochs", "base_model": "/root/.cache/huggingface/hub/models--Qwen--Qwen3.5-2B/snapshots/15852e8c16360a2fea060d615a32b45270f8a8fc", "base_adapter": "/kaggle/input/datasets/lllll188/verp-sft669-dpo-inputs-nov24/verp-full-sft-final-669/adapter", "base_weights_sha256": "965b3095672a5286289bea4cd13d2035e9784aa13c5a153f6fa248196e590f99", "base_config_sha256": "e7a27758263ac86bfcbbf29c33e22c322a0068684e257ea6e0b24e4c532b927c", "pair_sha256": {"train": "c09e97bb88f1a32bdeb40056096bd00fc284d3ee5e6387da89f8cd3a415bd2e1", "dev": "8dcdc3910768e5532cda094013349da3ba24a3150eb18fa6ade3fa4eba292926"}, "train_pairs": 12, "dev_pairs": 11, "plan_sha256": "f56e2db78fc85fab53a438f7b283de65cf24d806f1f9fcb509b51a0df3ea5158", "history": [{"epoch": 1, "steps": 12, "train_loss": 0.69268266359965, "mean_margin": 0.19307923029092225, "margin_delta": 0.028888387774879284, "wins": 9, "initial_wins": 9, "win_flips": 0, "chosen_logp_delta": -0.00039408457550135523, "rejected_logp_delta": -0.029282472350380638}, {"epoch": 2, "steps": 12, "train_loss": 0.6886275410652161, "mean_margin": 0.23320579647340559, "margin_delta": 0.06901495395736261, "wins": 10, "initial_wins": 9, "win_flips": 1, "chosen_logp_delta": -0.0036199441687627273, "rejected_logp_delta": -0.07263489812612534}], "final": {"epoch": 2, "steps": 12, "train_loss": 0.6886275410652161, "mean_margin": 0.23320579647340559, "margin_delta": 0.06901495395736261, "wins": 10, "initial_wins": 9, "win_flips": 1, "chosen_logp_delta": -0.0036199441687627273, "rejected_logp_delta": -0.07263489812612534}, "accepted": true, "peak_gib": 7.600183486938477}
