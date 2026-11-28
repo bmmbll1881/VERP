@@ -1,9 +1,8 @@
 # VERP｜长程购物 Agent 后训练
 
-在 [`YYHDBL/shopping-grpo-longhorizon`](https://github.com/YYHDBL/shopping-grpo-longhorizon)
-的 ShopSimulator v2.1 环境中，用教师轨迹做动作词元 SFT，再用步级 DPO 优化购物 Agent 的商品与规格选择。最终交付 DPO-v1，在 Final-200 Clean 上严格成功 131/200，Reward v3 均值 0.5202。受控 RSI 扩池实验完成后沿用这一基线。
+面向多约束购物任务，在包含 23,421 件商品的 ShopSimulator v2.1 环境中训练小模型完成搜索、商品比较、规格选择和下单。最终交付 DPO-v1，在 Final-200 Clean 上严格成功 131/200，Reward v3 均值 0.5202。
 
-**Qwen3.5-2B · QLoRA SFT · Step-level DPO · ShopSimulator v2.1 · Reward v3**
+**Python · PyTorch · Qwen3.5-2B · LoRA SFT · Step-level DPO · 在线 GRPO**
 
 [看演示](docs/demo.md#快速预览) · [复现](#运行与证据) · [技术说明](docs/POSTTRAINING.md)
 
@@ -40,8 +39,9 @@ flowchart LR
 
 ## 已实现能力
 
-- **只监督动作 token**。SFT 阶段仅对助手动作 token 计损，mask 掉用户指令与环境观测，避免模型学会复述观测。从 full-SFT 中按验证指标冻结 step 669 适配器（权重 SHA-256 `965b3095…`）作为对齐基座。
-- **可审计的偏好对**。按首个工具调用分歧截断、保留共享前缀，逐对重放真实模拟器确认终局，再按 strict-success × failure 配对，得到 12 train / 11 dev 对（11 / 8 个任务），通过原 8/3/2 准入线。
+- **工具调用训练**。采用 LoRA + FP16，仅在助手动作 token 对应的位置计算 logits 和 loss，解决 8,192 token 上下文中全序列 logits 约占 12.68 GiB 导致的显存溢出。隔离 240 道冻结题，SFT-669 在独立 200 题终测上严格成功 127/200（63.5%），平均奖励 0.4796。
+- **商品与规格决策优化**。在首个工具调用分歧处截断，保留共享上下文，经模拟器终局重放验证后得到 12 个训练偏好对和 11 个验证偏好对。DPO-v1 在冻结终测上严格成功 131/200，平均奖励升至 0.5202（配对奖励差 95% CI [+0.0070, +0.0797]）。
+- **单卡在线强化学习**。在同一 NF4 基座挂载冻结参考 LoRA 和可训练策略 LoRA。第二轮启用 `causal-conv1d` 快速路径与跨任务批量 rollout，单轮耗时由 80.6 降至 27.8 分钟，峰值显存由 29.46 降至 17.75 GiB。GRPO-v1 终测严格成功 129/200，较 SFT-669 净增两题且原成功题均保持成功，平均奖励 0.4955。DPO-v1 以 131/200 和 0.5202 保持最终交付基线。
 - **数值稳定性**。FP16 LoRA 在 NF4 上出现非有限梯度后改用 FP32 compute，冻结 `beta=0.1 / lr=5e-6 / seed=20261124`，上限 2 epoch、峰值 7.60 GiB；评测侧设 chosen-logp 硬停与 dev 回退早停。
 - **双门禁验收**。离线偏好 margin、在线六题不退化、chosen logp 不坍塌三项同时判定，任一不过即回退到 m0。
 
