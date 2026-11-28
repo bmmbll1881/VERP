@@ -14,7 +14,6 @@ venv/
 # Build and disposable intermediate artifacts
 build/
 *.egg-info/
-.pytest_cache/
 *.diff
 *.part
 

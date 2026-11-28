@@ -5,7 +5,7 @@
 
 **Qwen3.5-2B · QLoRA SFT · Step-level DPO · ShopSimulator v2.1 · Reward v3**
 
-[看演示](docs/demo.md#快速预览) · [复现](#验收与复现) · [技术说明](docs/POSTTRAINING.md)
+[看演示](docs/demo.md#快速预览) · [复现](#运行与证据) · [技术说明](docs/POSTTRAINING.md)
 
 仓库包含后训练代码、冻结评测协议与结果摘要。完整本地复跑需要另外准备模型权重和模拟器。
 
@@ -45,23 +45,11 @@ flowchart LR
 - **数值稳定性**。FP16 LoRA 在 NF4 上出现非有限梯度后改用 FP32 compute，冻结 `beta=0.1 / lr=5e-6 / seed=20261124`，上限 2 epoch、峰值 7.60 GiB；评测侧设 chosen-logp 硬停与 dev 回退早停。
 - **双门禁验收**。离线偏好 margin、在线六题不退化、chosen logp 不坍塌三项同时判定，任一不过即回退到 m0。
 
-## 本地运行
+## 运行与证据
 
-查看已归档的终测汇总与训练日志可直接从下表开始。在配置好的 WSL CUDA 环境中，可按演示页执行预检和六题配对评测。[复现命令](docs/demo.md#在-wsl-复现)
-
-## 验收与复现
-
-| 证据 | 实际覆盖 |
-| --- | --- |
-| [偏好对报告](results/VERP-minimal/server-assets/dpo-final669-inputs/pairs/pair-report.json) | `passed=true`，`require_replay=true`；12 train / 11 dev 对，train SHA-256 `c09e97bb…`，dev `8dcdc391…`。 |
-| [训练摘要](results/VERP-minimal/server-out/dpo-final669-evidence/train_summary.json) · [训练日志](results/VERP-minimal/server-out/dpo-final669-evidence/dpo.log) · [SHA256SUMS](results/VERP-minimal/server-out/dpo-final669-evidence/SHA256SUMS) | `accepted=true`，2 epoch 正常结束，峰值 7.60 GiB；基座权重 `965b3095…`、配置 `e7a27758…` 与冻结值一致。 |
-| [在线评测](results/VERP-minimal/arms/grpo/dpo-final669-online/result.json) | 六题两臂均 6/6 有效 Reward v3 终局；严格成功 4/6 vs 4/6，平均最终奖励 0.5274 → 0.6392，`online_no_regression` / `dev_margin_up` / `chosen_logp_not_collapsed` 全为 true。 |
-| [Final-200 汇总](results/VERP-minimal/arms/grpo/final-clean-v1/summary.json) · [CPU 审计](results/VERP-minimal/arms/grpo/final-clean-audit/audit_summary.md) | 200 对完整轨迹；Δ = +0.0406，95% CI 不跨 0；严格成功 131 vs 127，McNemar p=0.219。 |
-| [盲测结果](results/VERP-minimal/arms/grpo/final-clean-audit/blind_gemini_200/final_blind_result.json) · [交换复跑判定](results/VERP-minimal/arms/grpo/final-clean-audit/blind_gemini_200/run_20261125_swap/swap_consistency_report.json) | 200/200 有效答卷；156 平局、44 非平局；交换一致 37/44，一致子集 DPO 25 vs SFT 12，p=0.0470。 |
-| [16 题退化归因](results/VERP-minimal/arms/grpo/final-clean-audit/followup/degradation_attribution_16.md) | 12 道 DPO 退化中 8 道长链路漂移、4 道规格过滤错误；4 道 SFT 退化中 3 道规格过滤错误、1 道过早终止搜索。 |
-| [受控 RSI 终测](docs/POSTTRAINING.md#6-受控-rsi-结题) | 60 对候选在 Gate 2 从 17/32 到 21/32，Final-200 为 130/200，工具调用拦截从 10 次增至 41 次。 |
-| [在线 GRPO-v1 验证](docs/POSTTRAINING.md#7-在线-grpo-v1-补充验证4080s-32g) | 4080S 单基座双 LoRA（32 题 × 2 epoch，G=4）；Final-200 Clean 129/200（+2/-0 vs SFT-669），Reward 均值 0.4955，8 次拦截。 |
-| [交接与审计记录](results/VERP-minimal/STATUS.md) | 结题决定、冻结权重哈希与评测口径。 |
+- [复现手册](docs/demo.md) 包含 CPU 自测、WSL CUDA 预检和六题评测命令。
+- [后训练说明](docs/POSTTRAINING.md) 记录训练契约、冻结终测和各路线对照。
+- [项目交接](results/VERP-minimal/STATUS.md) 记录冻结资产校验值、归档和恢复路径。
 
 ## 目录
 

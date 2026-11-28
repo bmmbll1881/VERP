@@ -1,6 +1,6 @@
 # VERP｜演示与复现
 
-[项目首页](../README.md) · [技术说明](POSTTRAINING.md) · [复现命令](#在-wsl-复现)
+[项目首页](../README.md) · [技术说明](POSTTRAINING.md) · [CPU 检查](#cpu-检查) · [复现命令](#在-wsl-复现)
 
 ## 快速预览
 
@@ -18,6 +18,17 @@
 2. 打开 [在线评测](../results/VERP-minimal/arms/grpo/dpo-final669-online/result.json)，按题号说明两臂逐题对比：8107 / 4128 / 19430 / 10077 两臂都拿满 1.0，9316 两臂都是 −0.1854，只有 14141 从 −0.65 变为 0.0208。平均最终奖励的差值全部来自这一题。
 3. 说明三条门禁为什么同时看：`dev_margin_up` 保证偏好方向没有走反，`chosen_logp_not_collapsed` 排除「margin 靠压低 chosen 绝对概率」的伪提升，`online_no_regression` 防止离线指标好看但真实任务退化。三项全过才允许把 DPO 臂作为候选。
 4. 再打开 [Final-200 汇总](../results/VERP-minimal/arms/grpo/final-clean-v1/summary.json) 与 [交换复跑判定](../results/VERP-minimal/arms/grpo/final-clean-audit/blind_gemini_200/run_20261125_swap/swap_consistency_report.md)：奖励均值提升与盲测一致子集同向，但严格成功差异未达显著；7 道非平局翻转题按盲测不确定样本冻结，不强行裁决。
+
+## CPU 检查
+
+从仓库根目录运行。两项检查都只需要 Python 3.10 或以上的标准库。
+
+```bash
+python -B results/VERP-minimal/local/eval_gate2_paired.py --check-decisions
+python -B results/VERP-minimal/local/eval_gate2_paired.py --self-test
+```
+
+第一项检查四个判定场景，包含 dev 独涨的分桶警告。第二项使用本地冻结轨迹复算 200 题配对结果，预期双通过 126、双失败 68、正向 5、负向 1，McNemar p=0.21875。轨迹路径为 `results/VERP-minimal/arms/grpo/final-clean-v1/trajectories.jsonl`，可用 `--baseline` 指定同口径副本。归档位置见[交接](../results/VERP-minimal/STATUS.md)。
 
 ## 在 WSL 复现
 

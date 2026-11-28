@@ -17,7 +17,7 @@ import argparse
 import json
 import math
 import random
-from collections import Counter, defaultdict
+from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -429,38 +429,69 @@ def render(name_base, name_cand, res, verdict, reason, mode, warnings=None) -> s
 
 
 def check_decisions():
-    cases = [(3, 0, 3, 0.03, [0.01, 0.05], "PASS_NET_WIN"),
-             (0, 2, 2, 0.03, [0.01, 0.05], "TIE_INCONCLUSIVE"),
-             (0, 0, 3, 0.0, [0.0, 0.0], "TIE_WEAK_PUSH")]
-    for pos, neg, different, reward, ci, expected in cases:
+    cases = (
+        (3, 0, 3, 0.03, [0.01, 0.05], "PASS_NET_WIN", None),
+        (0, 2, 2, 0.03, [0.01, 0.05], "TIE_INCONCLUSIVE", None),
+        (0, 0, 3, 0.0, [0.0, 0.0], "TIE_WEAK_PUSH", None),
+        (2, 0, 10, 0.02, [0.001, 0.04], "PASS_NET_WIN", "dev_only_gain"),
+    )
+    for pos, neg, different, reward, ci, expected, consistency in cases:
+        n = 32
+        p = mcnemar_exact_p(pos, neg)
         res = {
-            "n": 32,
-            "strict": {"delta": (pos - neg) / 32, "mcnemar_p": mcnemar_exact_p(pos, neg)},
+            "n": n,
+            "strict": {"delta": (pos - neg) / n, "mcnemar_p": p},
             "reward": {"delta": reward, "ci95": ci},
-            "safety": dict(blocked_base=0, blocked_cand=1, drift_base=0, drift_cand=1),
+            "safety": dict(blocked_base=0, blocked_cand=int(consistency is None),
+                           drift_base=0, drift_cand=int(consistency is None)),
             "divergence": {"non_identical": different},
             "flips": {"pos": [1] * pos, "neg": [1] * neg},
+            "split_consistency": consistency,
         }
-        verdict, _, _ = decide(res)
+        if consistency:
+            res["by_split"] = {
+                "dev-16": dict(strict_delta=2, reward_delta=0.05, strict_base=10, strict_cand=12),
+                "canary-16": dict(strict_delta=0, reward_delta=-0.01, strict_base=10, strict_cand=10),
+            }
+        verdict, _, warnings = decide(res)
         if verdict != expected:
-            raise AssertionError(f"Expected {expected}, got {verdict}")
-        print(f"[DECISION TEST] {pos}/{neg} p={res['strict']['mcnemar_p']:.5f} {verdict}")
-    # Split-consistency regression: dev rises while canary stays flat must warn, not pass silently.
-    split_case = {
-        "n": 32,
-        "strict": {"delta": 0.0625, "mcnemar_p": 0.25},
-        "reward": {"delta": 0.02, "ci95": [0.001, 0.04]},
-        "safety": dict(blocked_base=0, blocked_cand=0, drift_base=0, drift_cand=0),
-        "divergence": {"non_identical": 10},
-        "flips": {"pos": [], "neg": []},
-        "by_split": {"dev-16": dict(strict_delta=2, reward_delta=0.05, strict_base=10, strict_cand=12),
-                     "canary-16": dict(strict_delta=0, reward_delta=-0.01, strict_base=10, strict_cand=10)},
-        "split_consistency": "dev_only_gain",
-    }
-    verdict, _, warns = decide(split_case)
-    if verdict != "PASS_NET_WIN" or not any("分桶背离" in w for w in warns):
-        raise AssertionError(f"dev_only_gain must pass with a warning, got {verdict} {warns}")
-    print(f"[DECISION TEST] dev_only_gain p=0.25000 {verdict} (+ 分桶背离告警)")
+            raise AssertionError(f"Expected {expected} ({consistency}), got {verdict} {warnings}")
+        expected_warnings = ("分桶背离",) if consistency else ("blocked_tool_calls", "drift")
+        for prefix in expected_warnings:
+            if not any(w.startswith(prefix) for w in warnings):
+                raise AssertionError(f"Missing warning {prefix!r}: {warnings}")
+        print(f"[DECISION TEST] {consistency or f'{pos}/{neg}'} p={p:.5f} {verdict}")
+
+
+def collect(path: Path, arm, expected):
+    out = {}
+    for r in load_jsonl(path):
+        if arm and str(r.get("arm")) != arm:
+            continue
+        ep = normalize(r)
+        if expected is not None:
+            tid = ep["task_id"]
+            reward_detail = (r.get("terminal_result") or {}).get("reward_detail") or {}
+            if (tid in out or tid not in expected or r.get("generation_seed") != expected[tid]
+                    or r.get("error") or r.get("release_error")
+                    or (r.get("done") and reward_detail.get("reward_version") != "shopsimulator-reward-v3")):
+                raise ValueError(f"Invalid frozen rollout record in {path}, task={tid}")
+        out.setdefault(ep["task_id"], ep)
+    return out
+
+
+def aligned(base_map, cand_map, expected):
+    if expected is not None and (base_map.keys() != expected.keys() or cand_map.keys() != expected.keys()):
+        for tag, got in (("baseline", base_map), ("candidate", cand_map)):
+            miss, extra = sorted(expected.keys() - got.keys()), sorted(got.keys() - expected.keys())
+            print(f"[FAIL] {tag} 面板不匹配: missing={miss[:5]}({len(miss)}), extra={extra[:5]}({len(extra)})")
+        return False
+    only_base, only_cand = set(base_map) - set(cand_map), set(cand_map) - set(base_map)
+    if only_base or only_cand:
+        print(f"[FAIL] task 未对齐: only_base={sorted(only_base)[:5]}({len(only_base)}), "
+              f"only_cand={sorted(only_cand)[:5]}({len(only_cand)})")
+        return False
+    return True
 
 
 def main() -> int:
@@ -491,38 +522,13 @@ def main() -> int:
         str(t["task_id"]): t["seed"] for t in frozen_panel(args.dev16_ids, args.canary16_ids)
     }
 
-    def collect(path: Path, arm):
-        rows = load_jsonl(path)
-        if arm:
-            rows = [r for r in rows if str(r.get("arm")) == arm]
-        out = {}
-        for r in rows:
-            ep = normalize(r)
-            if expected is not None:
-                tid = ep["task_id"]
-                reward_detail = (r.get("terminal_result") or {}).get("reward_detail") or {}
-                if (tid in out or tid not in expected or r.get("generation_seed") != expected[tid]
-                        or r.get("error") or r.get("release_error")
-                        or (r.get("done") and reward_detail.get("reward_version") != "shopsimulator-reward-v3")):
-                    raise ValueError(f"Invalid frozen rollout record in {path}, task={tid}")
-            out.setdefault(ep["task_id"], ep)
-        return out
-
     try:
-        base_map = collect(args.baseline, args.baseline_arm)
-        cand_map = collect(args.candidate or args.baseline, args.candidate_arm)
+        base_map = collect(args.baseline, args.baseline_arm, expected)
+        cand_map = collect(args.candidate or args.baseline, args.candidate_arm, expected)
     except (ValueError, KeyError, TypeError) as exc:
         print(f"[FAIL] 轨迹不可用于门禁 2：{exc}")
         return 3
-    if expected is not None and (base_map.keys() != expected.keys() or cand_map.keys() != expected.keys()):
-        for tag, got in (("baseline", base_map), ("candidate", cand_map)):
-            miss, extra = sorted(expected.keys() - got.keys()), sorted(got.keys() - expected.keys())
-            print(f"[FAIL] {tag} 面板不匹配: missing={miss[:5]}({len(miss)}), extra={extra[:5]}({len(extra)})")
-        return 3
-    only_base, only_cand = set(base_map) - set(cand_map), set(cand_map) - set(base_map)
-    if only_base or only_cand:
-        print(f"[FAIL] task 未对齐: only_base={sorted(only_base)[:5]}({len(only_base)}), "
-              f"only_cand={sorted(only_cand)[:5]}({len(only_cand)})")
+    if not aligned(base_map, cand_map, expected):
         return 3
 
     dev16 = {str(t["task_id"]) for t in json.loads(args.dev16_ids.read_text(encoding="utf-8"))["tasks"]} \
@@ -550,8 +556,8 @@ def main() -> int:
         return 0 if ok else 4
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
-    (args.out_dir / "gate2_report.md").write_text(
-        render(args.base_name, args.cand_name, res, verdict, reason, mode, warnings), encoding="utf-8")
+    report = render(args.base_name, args.cand_name, res, verdict, reason, mode, warnings)
+    (args.out_dir / "gate2_report.md").write_text(report, encoding="utf-8")
     (args.out_dir / "gate2_summary.json").write_text(
         json.dumps({"verdict": verdict, "reason": reason, "mode": mode,
                     "split_consistency": res["split_consistency"],
@@ -560,7 +566,7 @@ def main() -> int:
                     "paste": paste_block(args.base_name, args.cand_name, res, verdict, reason, warnings),
                     "overall": res, "by_split": res["by_split"]},
                    ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(render(args.base_name, args.cand_name, res, verdict, reason, mode, warnings))
+    print(report)
     print(f"[SAVED] {args.out_dir/'gate2_report.md'}")
     return 0 if verdict == "PASS_NET_WIN" else (1 if verdict == "FAIL_REGRESSION" else 2)
 
