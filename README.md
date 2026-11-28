@@ -60,6 +60,7 @@ flowchart LR
 | [盲测结果](results/VERP-minimal/arms/grpo/final-clean-audit/blind_gemini_200/final_blind_result.json) · [交换复跑判定](results/VERP-minimal/arms/grpo/final-clean-audit/blind_gemini_200/run_20261125_swap/swap_consistency_report.json) | 200/200 有效答卷；156 平局、44 非平局；交换一致 37/44，一致子集 DPO 25 vs SFT 12，p=0.0470。 |
 | [16 题退化归因](results/VERP-minimal/arms/grpo/final-clean-audit/followup/degradation_attribution_16.md) | 12 道 DPO 退化中 8 道长链路漂移、4 道规格过滤错误；4 道 SFT 退化中 3 道规格过滤错误、1 道过早终止搜索。 |
 | [受控 RSI 终测](docs/POSTTRAINING.md#6-受控-rsi-结题) | 60 对候选在 Gate 2 从 17/32 到 21/32，Final-200 为 130/200，工具调用拦截从 10 次增至 41 次。 |
+| [在线 GRPO-v1 验证](docs/POSTTRAINING.md#7-在线-grpo-v1-补充验证4080s-32g) | 4080S 单基座双 LoRA（32 题 × 2 epoch，G=4）；Final-200 Clean 129/200（+2/-0 vs SFT-669），Reward 均值 0.4955，8 次拦截。 |
 | [交接与审计记录](results/VERP-minimal/STATUS.md) | 结题决定、冻结权重哈希与评测口径。 |
 
 ## 目录
@@ -80,6 +81,6 @@ flowchart LR
   McNemar p=0.219，不能表述为严格成功率显著跃升。
 - Gemini 盲测结论限定在一致非平局子集（DPO 25 vs SFT 12，p=0.0470）；156 平局与 7 道非平局翻转题均保留为不确定样本，不强行裁决。
 - DPO-v1 从 SFT-669 初始化并继续训练，交付为更新后的完整 LoRA 适配器，推理时单独加载基座。
-- 未实现 veRL 在线 GRPO；历史盲测（另一条早期臂 A2r）strict 49% 低于上游 step100
+- 未实现 veRL 在线 GRPO；已补充单机 4080S 32G 轻量在线 GRPO-v1 验证（129/200，0.4955），作为 SFT-669 零回退稳健基线归档，主交付仍为 DPO-v1。历史盲测（另一条早期臂 A2r）strict 49% 低于上游 step100
   的 62%，不应与本报告模型混用。
 - 上游 step100 权重未取得，上游数字为公开归档值，非本地逐字节复跑。

@@ -28,7 +28,7 @@ LoRA 检查点选择，以及“SFT 提供主要能力增量、对齐只做边�
 
 ## 3. DPO：为什么做、怎么做
 
-**选择 DPO 的理由。** 在线 GRPO 需要 veRL / vLLM / Ray 和 96 GB 级 GPU 常驻；
+**选择 DPO 的理由。** 当时计划的 veRL / vLLM / Ray 在线方案按 96 GB 级 GPU 常驻估算；
 当前可用资源为本地有限算力，配合服务器（Tesla T4 双卡），且上游 step100 checkpoint 未取得。
 离线 DPO 可以在冻结基座上做可审计的偏好对齐，是当前约束下更可验证的路线。
 
@@ -106,17 +106,41 @@ Gate 1 用 11 对离线样本检查归一化 margin 增量至少 0.01、chosen l
 
 RSI v5 在 Gate 2 的 dev 与 canary 各多通过 2 题，合计 17/32 → 21/32，Reward 差 +0.1623，95% CI [+0.0548, +0.2896]。Final-200 上的严格成功差为 −1 题（McNemar p=1.000），Reward 差 +0.0167，95% CI [−0.0386, +0.0749]，另有 7 题无购买终局。Gate 2 加入 NLL 0.02 后，blocked 从 5 降到 3，严格成功从 21/32 降到 18/32。这组对照显示了当前配置下的格式稳定性与严格成功权衡，最终交付 DPO-v1。[结题记录](../results/VERP-minimal/STATUS.md)
 
-## 7. 面试可追问的点
+## 7. 在线 GRPO-v1 补充验证（4080S 32G）
 
-- *为什么不用 GRPO？* 在线 rollout 需要常驻 96 GB GPU 与 veRL 资产；本轮用离线 DPO
-  换取可审计的数据链和稳定训练，这是资源约束下的取舍，不是 GRPO 无效。
+在远端 4080S 32G 上采用**单基座 NF4 + 双 LoRA**（`ref` 冻结 SFT-669，`policy` 可训练、`lora_dropout=0.0`）验证轻量在线 GRPO：
+- **算法与数值稳定**：Dr.GRPO 零方差组过滤（`std < 0.05` 跳过，不做 std 除法）、FP32 计算 PPO-clip（`clip_eps=0.2`）与 KL 惩罚（`beta=0.04`，`lr=1.5e-6`），Rollout 使用 `float16` 推理、更新切回 `float32`；首次更新前 `old_logps` 与 `new_logps` 最大绝对误差 `0.000000e+00`。
+- **数据隔离与规模**：从 `train.jsonl` 严格排除 240 题冻结红线后采样 32 题，训练 2 epoch、`G=4`；Epoch 2 启用 `causal-conv1d` fast path 与跨题合批（`batched_rollout.py`），总耗时 1666 秒、峰值显存 `17.75 GiB`，`kl=1.33e-5` 零熔断完成。
+- **Gate-6 与 Final-200 Clean**：Gate-6 上 `m0`、`epoch-1`、`epoch-2` 均为 3/6（0.498958、0 拦截），按规则选定 `epoch-2/adapter`（SHA-256 `a66c969c…`）。Final-200 Clean 三臂横向对比如下：
+
+| 模型臂 | 严格成功 (/200) | Reward v3 均值 | 平均步数 | 拦截次数 | 相对 SFT-669 |
+| --- | ---: | ---: | ---: | ---: | --- |
+| SFT-669 | 127/200 (63.5%) | 0.479568 | 7.570 | 8 | — |
+| **DPO-v1** | **131/200 (65.5%)** | **0.520177** | **7.345** | 10 | +4 (+5/−1), Δ=+0.0406 |
+| GRPO-v1 | 129/200 (64.5%) | 0.495458 | 7.460 | 8 | +2 (+2/−0), Δ=+0.0159 |
+
+GRPO-v1 相对 SFT-669 取得净胜 `+2/-0`（McNemar `p=0.500`，Reward 95% CI `[0.0000, +0.0410]`），拦截维持 8 次。DPO-v1 保持为交付基线。三臂逐题轨迹、统计和训练日志见本地归档 `VERP-grpo-v1-20261128` 下的 `results/VERP-minimal/arms/grpo/`，DPO 与 SFT 原始终测轨迹位于工作树的 `arms/grpo/final-clean-v1/`。
+
+### GRPO-v1 与 DPO-v1 的差异
+
+- **有效训练信号有限。** GRPO 每题采样 4 条轨迹，使用终局奖励计算组内优势，再将该优势分配给轨迹中的助手动作 token。两轮 64 个任务组中有 33 个因组内奖励标准差低于 0.05 被过滤。训练每条轨迹最多 20 步，终测上限为 35 步。DPO 的 12 个训练偏好对经过模拟器终局重放验证，并在第一个工具分歧处截断，监督直接落到具有共同上下文的动作选择上。任务覆盖、监督粒度和采样预算是此次差异的候选解释。[偏好对报告](../results/VERP-minimal/server-assets/dpo-final669-inputs/pairs/pair-report.json)
+- **GRPO 的策略变化更小。** 按 Final-200 的任务 ID 对齐，以工具名和参数序列与 SFT-669 比较，GRPO 改变了 21 题的工具序列和 3 题的终局奖励，DPO 分别改变了 69 题和 11 题。GRPO 的 KL 为 `2.29e-6 → 1.33e-5`，两轮采样严格成功率均为 37.5%，Gate-6 三个检查点均为 3/6。这些观测与小幅策略更新一致。各因素的贡献需要消融实验才能估计。
+- **差距集中在少数购买结果。** DPO 独胜 5 题，其中 GRPO 有 2 题买错商品、2 题只获得部分购买奖励、1 题奖励不可验证。GRPO 独胜 3 题，DPO 在这 3 题均只获得部分购买奖励。8 个严格成功分歧题贡献了 DPO 相对 GRPO 的平均奖励差中的约 0.0199，全量差为 0.0247。严格成功的配对 McNemar `p=0.727`，奖励差的配对 95% CI 为 `[-0.0116, +0.0656]`（DPO 减 GRPO）。结论限于本次预算和冻结评测。
+
+## 8. 面试可追问的点
+
+- *为什么交付 DPO-v1？* DPO-v1 在冻结终测上通过了更多任务，并取得更高的平均奖励。单机 GRPO-v1 验证了 32 GiB 级显存下在线训练的可行性。
 - *为什么 FP32 NF4 而不是 FP16？* FP16 LoRA 反向出现非有限梯度；NF4 加载省显存，
   FP32 compute 保数值稳定，7.60 GiB 峰值可在服务器（Tesla T4 双卡）上完成。
 - *DPO 真的学到东西了吗？* 离线 margin 与在线终局同向、chosen logp 基本不变而
   rejected logp 下降，说明是相对概率重排而非压低优质回答；但样本量小，不外推。
 - *为何保留 DPO-v1？* RSI v5 过了 32 题门禁，到了 200 题终测少过 1 题，工具调用拦截多出 31 次。
 
-## 8. 证据索引
+## 9. 证据索引
+
+- `results/VERP-minimal/arms/grpo/grpo-v1/train_summary.json`
+- `results/VERP-minimal/arms/grpo/grpo-v1-gate6/gate6_summary.json`
+- `results/VERP-minimal/arms/grpo/grpo-v1-final-clean/comparison_sft_dpo_grpo.md`
 
 - `results/VERP-minimal/server-out/dpo-final669-evidence/train_summary.json`
 - `results/VERP-minimal/arms/grpo/dpo-final669-online/result.json`
