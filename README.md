@@ -1,20 +1,20 @@
-# VERP｜长程购物 Agent 后训练（SFT → DPO）
+# VERP｜长程购物 Agent 后训练
 
 在 [`YYHDBL/shopping-grpo-longhorizon`](https://github.com/YYHDBL/shopping-grpo-longhorizon)
-的 ShopSimulator v2.1 环境与 Reward v3 契约上，复现并改造训练链路：从教师轨迹做监督微调，再用可审计的偏好对做步级 DPO，并用 Final-200 Clean 全量配对、200 题 Gemini 盲测与 64 题正反序交换复跑验收。DPO-v1 已过审归档并锁定为当前基线。
+的 ShopSimulator v2.1 环境中，用教师轨迹做动作词元 SFT，再用步级 DPO 优化购物 Agent 的商品与规格选择。最终交付 DPO-v1，在 Final-200 Clean 上严格成功 131/200，Reward v3 均值 0.5202。受控 RSI 扩池实验完成后沿用这一基线。
 
 **Qwen3.5-2B · QLoRA SFT · Step-level DPO · ShopSimulator v2.1 · Reward v3**
 
 [看演示](docs/demo.md#快速预览) · [复现](#验收与复现) · [技术说明](docs/POSTTRAINING.md)
 
-本仓库是面试呈现用的精简版：只保留可复核的代码、配置与结果摘要，约 9.6 GB 的训练产物、模型权重与上传包不入库（见 `.gitignore`）。
+仓库包含后训练代码、冻结评测协议与结果摘要。完整本地复跑需要另外准备模型权重和模拟器。
 
 ## 演示结果
 
 | 输入或故障 | 可观察结果 |
 | --- | --- |
 | 六题在线面板，m0 与 DPO 臂共用同一基座、同一模拟器 | 平均最终奖励 0.5274 → 0.6392，严格成功保持 4/6，无退化。 |
-| 任务 14141 原本重复搜索直到步数上限 | 终局改为部分成功，平均步数 10.17 → 7.83，guard 拒绝 5 → 0。 |
+| 任务 14141 原本重复搜索直到步数上限 | 终局改为部分成功，该题步数 18 → 8，guard 拒绝 5 → 0。 |
 | 11 道 dev 偏好对做离线评分 | mean margin 0.1642 → 0.2331（+0.0689），wins 9 → 10，chosen logp 仅变化 −0.0037。 |
 | Final-200 Clean 全量配对（冻结协议） | Reward v3 均值 0.4796 → 0.5202，Δ = +0.0406（95% CI [+0.0070, +0.0797]）；严格成功 127/200 → 131/200（McNemar p=0.219）。 |
 | 200 题 Gemini 盲测 + 64 题正反序交换复跑 | 156/200 判平；44 道非平局交换一致 37/44（84.1%），一致题中 DPO 25 vs SFT 12（精确双侧二项 p=0.0470）。 |
@@ -45,6 +45,10 @@ flowchart LR
 - **数值稳定性**。FP16 LoRA 在 NF4 上出现非有限梯度后改用 FP32 compute，冻结 `beta=0.1 / lr=5e-6 / seed=20261124`，上限 2 epoch、峰值 7.60 GiB；评测侧设 chosen-logp 硬停与 dev 回退早停。
 - **双门禁验收**。离线偏好 margin、在线六题不退化、chosen logp 不坍塌三项同时判定，任一不过即回退到 m0。
 
+## 本地运行
+
+查看已归档的终测汇总与训练日志可直接从下表开始。在配置好的 WSL CUDA 环境中，可按演示页执行预检和六题配对评测。[复现命令](docs/demo.md#在-wsl-复现)
+
 ## 验收与复现
 
 | 证据 | 实际覆盖 |
@@ -55,14 +59,8 @@ flowchart LR
 | [Final-200 汇总](results/VERP-minimal/arms/grpo/final-clean-v1/summary.json) · [CPU 审计](results/VERP-minimal/arms/grpo/final-clean-audit/audit_summary.md) | 200 对完整轨迹；Δ = +0.0406，95% CI 不跨 0；严格成功 131 vs 127，McNemar p=0.219。 |
 | [盲测结果](results/VERP-minimal/arms/grpo/final-clean-audit/blind_gemini_200/final_blind_result.json) · [交换复跑判定](results/VERP-minimal/arms/grpo/final-clean-audit/blind_gemini_200/run_20261125_swap/swap_consistency_report.json) | 200/200 有效答卷；156 平局、44 非平局；交换一致 37/44，一致子集 DPO 25 vs SFT 12，p=0.0470。 |
 | [16 题退化归因](results/VERP-minimal/arms/grpo/final-clean-audit/followup/degradation_attribution_16.md) | 12 道 DPO 退化中 8 道长链路漂移、4 道规格过滤错误；4 道 SFT 退化中 3 道规格过滤错误、1 道过早终止搜索。 |
-| [交接与审计记录](results/VERP-minimal/STATUS.md) | 完整工作日志，含失败结论：A2 轨迹级 DPO 未过对齐门槛，RSI-1 因下游退化暂停；也含 DPO-v1 过审归档与题号更正。 |
-
-训练在服务器（Tesla T4 双卡）上执行，`results/VERP-minimal/server-jobs/dpo-final669/`
-为当时的训练脚本；评测在本地以 NF4 加载两臂并接真实模拟器。复跑前先做预检：
-
-```powershell
-python results/VERP-minimal/local/eval_dpo_final669.py --preflight
-```
+| [受控 RSI 终测](docs/POSTTRAINING.md#6-受控-rsi-结题) | 60 对候选在 Gate 2 从 17/32 到 21/32，Final-200 为 130/200，工具调用拦截从 10 次增至 41 次。 |
+| [交接与审计记录](results/VERP-minimal/STATUS.md) | 结题决定、冻结权重哈希与评测口径。 |
 
 ## 目录
 
@@ -70,10 +68,10 @@ python results/VERP-minimal/local/eval_dpo_final669.py --preflight
 | --- | --- |
 | `docs/POSTTRAINING.md` · `docs/demo.md` | 技术说明与演示手册：设计取舍、失败对照、面试追问点 |
 | `s1_token_level_base.py` | 独立教学脚本：token mask、PPO clip 与 DPO pair loss |
-| `results/VERP-minimal/local/` | 冻结的 DPO runner 与六题在线评测器 |
+| `results/VERP-minimal/local/` | DPO 训练、六题在线评测与配对统计代码 |
 | `results/VERP-minimal/server-jobs/` · `server-assets/` | 服务器训练脚本与审计后的偏好对 |
 | `results/VERP-minimal/server-out/` · `arms/` | 训练摘要、日志与在线评测结果 |
-| `results/VERP-minimal/STATUS.md` | 完整交接与审计记录 |
+| `results/VERP-minimal/STATUS.md` | 结题交接与冻结资产 |
 
 ## 诚实边界
 
@@ -81,7 +79,7 @@ python results/VERP-minimal/local/eval_dpo_final669.py --preflight
 - Final-200 Clean 已跑完：Reward v3 均值提升有统计支持，但严格成功 131 vs 127 的
   McNemar p=0.219，不能表述为严格成功率显著跃升。
 - Gemini 盲测结论限定在一致非平局子集（DPO 25 vs SFT 12，p=0.0470）；156 平局与 7 道非平局翻转题均保留为不确定样本，不强行裁决。
-- DPO 是叠加在 SFT-669 上的 LoRA 适配器，未合并为完整模型。
+- DPO-v1 从 SFT-669 初始化并继续训练，交付为更新后的完整 LoRA 适配器，推理时单独加载基座。
 - 未实现 veRL 在线 GRPO；历史盲测（另一条早期臂 A2r）strict 49% 低于上游 step100
   的 62%，不应与本报告模型混用。
 - 上游 step100 权重未取得，上游数字为公开归档值，非本地逐字节复跑。

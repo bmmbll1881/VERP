@@ -61,6 +61,25 @@ def normalize(rec) -> dict:
     reward = float(rec.get("final_reward", 0.0))
     steps = len(rec.get("steps") or [])
     strict = reward >= 0.999
+    # P3 pre-registered efficiency signals, read from the frozen reward_detail.
+    # None means "not observable for this record" (e.g. no reward_detail or the
+    # dimension was not active); such records are excluded from that metric's
+    # denominator rather than silently counted as 0.
+    detail = (rec.get("terminal_result") or {}).get("reward_detail") or {}
+    gates = detail.get("hard_gates") or {}
+    budget = gates.get("budget") or {}
+    budget_violation = None
+    if isinstance(budget, dict) and budget.get("verifiable") is True:
+        budget_violation = budget.get("passed") is False
+    dims = (((detail.get("evidence") or {}).get("preference_scoring") or {})
+            .get("dimensions") or {})
+    ko = dims.get("key_options") or {}
+    key_options_score = None
+    if isinstance(ko, dict) and ko.get("active") is True:
+        try:
+            key_options_score = float(ko.get("score") or 0.0)
+        except (TypeError, ValueError):
+            key_options_score = None
     return {
         "task_id": str(rec["task_id"]),
         "reward": reward,
@@ -69,6 +88,8 @@ def normalize(rec) -> dict:
         "blocked": len(rec.get("blocked_tool_calls") or []),
         "steps": steps,
         "drift": (not strict) and steps >= 35,
+        "budget_violation": budget_violation,
+        "key_options_score": key_options_score,
         "actions": action_signature(rec),
     }
 
@@ -90,6 +111,53 @@ def cluster_bootstrap(values: dict[str, float], resamples=20000, seed=20261125):
         means.append(sum(picked) / len(picked))
     means.sort()
     return means[int(0.025 * (resamples - 1))], means[int(0.975 * (resamples - 1))]
+
+
+def split_stats(pairs, bootstrap_n=20000, seed=20261125) -> dict | None:
+    """Per-split verdict inputs, so dev-16 and canary-16 can be compared directly.
+
+    A single aggregate hides the failure mode this gate exists to catch: the candidate
+    is trained on the dev side, so dev-16 can rise while a freshly sampled canary-16
+    stays flat. Both splits therefore get their own McNemar p and Reward CI.
+    """
+    n = len(pairs)
+    if not n:
+        return None
+    base_strict = sum(b["strict"] for b, _ in pairs)
+    cand_strict = sum(c["strict"] for _, c in pairs)
+    pos = sum((not b["strict"]) and c["strict"] for b, c in pairs)
+    neg = sum(b["strict"] and (not c["strict"]) for b, c in pairs)
+    base_mean = sum(b["reward"] for b, _ in pairs) / n
+    cand_mean = sum(c["reward"] for _, c in pairs) / n
+    deltas = {b["task_id"]: c["reward"] - b["reward"] for b, c in pairs}
+    ci = cluster_bootstrap(deltas, resamples=bootstrap_n, seed=seed)
+    return {
+        "n": n,
+        "strict_base": base_strict,
+        "strict_cand": cand_strict,
+        "strict_delta": cand_strict - base_strict,
+        "mcnemar_p": mcnemar_exact_p(pos, neg),
+        "reward_base": base_mean,
+        "reward_cand": cand_mean,
+        "reward_delta": cand_mean - base_mean,
+        "ci95": [ci[0], ci[1]],
+        "pos": pos,
+        "neg": neg,
+        "blocked_delta": sum(c["blocked"] for _, c in pairs) - sum(b["blocked"] for b, _ in pairs),
+        "drift_delta": sum(c["drift"] for _, c in pairs) - sum(b["drift"] for b, _ in pairs),
+    }
+
+
+def split_consistency(by_split: dict) -> str:
+    """Compare the two buckets so a dev-only gain is never read as a net win."""
+    dev, can = by_split.get("dev-16"), by_split.get("canary-16")
+    if not dev or not can:
+        return "unavailable"
+    if dev["reward_delta"] > 1e-9 and can["reward_delta"] <= 1e-9:
+        return "dev_only_gain"
+    if can["reward_delta"] > 1e-9 and dev["reward_delta"] <= 1e-9:
+        return "canary_only_gain"
+    return "consistent"
 
 
 def compare(base: dict, cand: dict) -> dict:
@@ -130,6 +198,53 @@ def summarize(pairs, splits, bootstrap_n, seed):
         elif not diff["identical"]:
             diverged.append(item)
 
+    by_split = {s: split_stats(g, bootstrap_n, seed) for s, g in splits.items() if g}
+
+    # P3 pre-registered efficiency metrics. These are reported alongside the
+    # four-tier verdict, never inside it: a step win cannot turn a TIE into a
+    # PASS (that would move the goalposts after the fact). Direction is only
+    # called when the paired step-delta CI excludes 0 and reward is non-inferior.
+    step_deltas = {b["task_id"]: c["steps"] - b["steps"] for b, c in pairs}
+    step_ci = cluster_bootstrap(step_deltas, resamples=bootstrap_n, seed=seed)
+    step_lo, step_hi = step_ci
+    # Reward non-inferiority = Reward delta CI lower bound > -0.01 (tolerating
+    # tiny float noise), using the reward CI already computed above.
+    reward_non_inferior = ci[0] > -1e-2
+    if step_hi < 0 and reward_non_inferior:
+        step_direction = "cand_faster"
+    elif step_lo > 0 and reward_non_inferior:
+        step_direction = "cand_slower"
+    else:
+        step_direction = "inconclusive"
+
+    def rate(pairs, key):
+        obs = [(b.get(key), c.get(key)) for b, c in pairs
+               if b.get(key) is not None and c.get(key) is not None]
+        if not obs:
+            return {"base": None, "cand": None, "n_observable": 0, "delta": None}
+        if key == "budget_violation":
+            bs = sum(1 for b, _ in obs if b) / len(obs)
+            cs = sum(1 for _, c in obs if c) / len(obs)
+        else:
+            bs = sum(b for b, _ in obs) / len(obs)
+            cs = sum(c for _, c in obs) / len(obs)
+        return {"base": round(bs, 6), "cand": round(cs, 6),
+                "n_observable": len(obs), "delta": round(cs - bs, 6)}
+
+    efficiency = {
+        "steps": {
+            "base": round(sum(b["steps"] for b, _ in pairs) / n, 4),
+            "cand": round(sum(c["steps"] for _, c in pairs) / n, 4),
+            "delta": round(sum(c["steps"] for _, c in pairs) / n
+                           - sum(b["steps"] for b, _ in pairs) / n, 4),
+            "paired_ci95": [round(step_lo, 4), round(step_hi, 4)],
+            "direction": step_direction,
+            "reward_non_inferior": reward_non_inferior,
+        },
+        "budget_violation_rate": rate(pairs, "budget_violation"),
+        "key_options_match_rate": rate(pairs, "key_options_score"),
+        "note": "效率指标为预注册观察项，不进入四档主判定；step 方向仅在 CI 不含 0 且 reward 非劣时成立。",
+    }
     return {
         "n": n,
         "strict": {"base": base_strict, "cand": cand_strict, "delta": cand_strict - base_strict,
@@ -146,12 +261,11 @@ def summarize(pairs, splits, bootstrap_n, seed):
                    "drift_cand": sum(c["drift"] for _, c in pairs),
                    "steps_base": sum(b["steps"] for b, _ in pairs) / n,
                    "steps_cand": sum(c["steps"] for _, c in pairs) / n},
+        "efficiency": efficiency,
         "divergence": {"non_identical": sum(not compare(b, c)["identical"] for b, c in pairs)},
         "flips": {"pos": pos, "neg": neg, "diverged": diverged},
-        "by_split": {s: {"n": len(g),
-                         "strict_base": sum(b["strict"] for b, _ in g),
-                         "strict_cand": sum(c["strict"] for _, c in g)}
-                     for s, g in splits.items()},
+        "by_split": by_split,
+        "split_consistency": split_consistency(by_split),
     }
 
 
@@ -174,6 +288,14 @@ def decide(res) -> tuple[str, str, list[str]]:
         warnings.append(f"blocked_tool_calls +{blk}（未达显著，登记观察）")
     if drift > 0:
         warnings.append(f"drift 代理 +{drift}（未达显著，登记观察）")
+    by_split = res.get("by_split") or {}
+    dev, can = by_split.get("dev-16"), by_split.get("canary-16")
+    if dev and can and (res.get("split_consistency") or split_consistency(by_split)) == "dev_only_gain":
+        warnings.append(
+            f"分桶背离：dev-16 独涨（Reward Δ{dev['reward_delta']:+.4f}，strict {dev['strict_delta']:+d}）"
+            f"而 canary-16 未涨（Δ{can['reward_delta']:+.4f}，strict {can['strict_delta']:+d}）。"
+            f"总分过线也不等于泛化 → 先人工复核 canary 轨迹；下一轮采样把 trigger_hook_adapter 的 "
+            f"divergence_policy.min_step 调高（只取更靠后的分歧点），再复采。")
 
     if (s < 0 and p < 0.05) or ci_hi < 0:
         return "FAIL_REGRESSION", "严格成功率显著下降或 Reward 差 CI 上界为负 → 止损，候选不切换。", warnings
@@ -183,6 +305,70 @@ def decide(res) -> tuple[str, str, list[str]]:
     if ident_rate >= 0.90 and abs(r) < 1e-4 and not res["flips"]["pos"] and not res["flips"]["neg"]:
         return "TIE_WEAK_PUSH", "90% 以上轨迹完全一致且零翻转 → 推力不足，先加 epoch 或补采，不要切换。", warnings
     return "TIE_INCONCLUSIVE", "无显著退化也无净增益；需人工审计分歧轨迹后再定。", warnings
+
+
+def paste_block(name_base, name_cand, res, verdict, reason, warnings=None) -> str:
+    """Compact copy-paste form: verdict, core numbers, split consistency, flip IDs."""
+    st, rw, ci = res["strict"], res["reward"], res["reward"]["ci95"]
+    lines = [
+        f"gate2 {name_cand} vs {name_base}  verdict={verdict}",
+        f"strict {st['base']}/{res['n']} -> {st['cand']}/{res['n']} ({st['delta']:+d})  "
+        f"mcnemar_p={st['mcnemar_p']:.5f}  joint_pass={st['joint_pass']} joint_fail={st['joint_fail']}",
+        f"reward {rw['base_mean']:.4f} -> {rw['cand_mean']:.4f} ({rw['delta']:+.4f})  ci95=[{ci[0]:+.4f},{ci[1]:+.4f}]",
+        f"purchase {res['purchase']['base']} -> {res['purchase']['cand']} ({res['purchase']['delta']:+d})  "
+        f"blocked {res['safety']['blocked_base']}->{res['safety']['blocked_cand']}  "
+        f"drift {res['safety']['drift_base']}->{res['safety']['drift_cand']}",
+    ]
+    for split in ("dev-16", "canary-16"):
+        s = (res.get("by_split") or {}).get(split)
+        if s:
+            lines.append(
+                f"{split} n={s['n']} strict {s['strict_base']}->{s['strict_cand']} ({s['strict_delta']:+d})  "
+                f"reward {s['reward_delta']:+.4f} ci95=[{s['ci95'][0]:+.4f},{s['ci95'][1]:+.4f}]  "
+                f"p={s['mcnemar_p']:.4f}  flips +{s['pos']}/-{s['neg']}")
+    if "efficiency" in res:
+        e = res["efficiency"]
+        st = e["steps"]
+        bv = e["budget_violation_rate"]
+        kom = e["key_options_match_rate"]
+        lines.append(
+            f"efficiency steps {st['base']:.2f}->{st['cand']:.2f} ({st['delta']:+.2f})  "
+            f"paired_ci95=[{st['paired_ci95'][0]:+.2f},{st['paired_ci95'][1]:+.2f}]  "
+            f"dir={st['direction']}  reward_non_inferior={st['reward_non_inferior']}")
+        lines.append(
+            f"efficiency budget_violation {bv['base']}->{bv['cand']} (n={bv['n_observable']})  "
+            f"key_options_match {kom['base']}->{kom['cand']} (n={kom['n_observable']})")
+    lines.append(f"split_consistency={res.get('split_consistency', 'unavailable')}")
+    for key in ("pos", "neg", "diverged"):
+        lines.append(f"flips.{key}=[" + ",".join(i["task_id"] for i in res["flips"][key]) + "]")
+    lines += [f"warning: {w}" for w in (warnings or [])]
+    lines.append(f"reason: {reason}")
+    return "\n".join(lines)
+
+
+def efficiency_lines(res) -> list[str]:
+    """P3 pre-registered efficiency section; tolerant of missing key."""
+    e = res.get("efficiency")
+    if not e:
+        return []
+    st = e["steps"]
+    bv = e["budget_violation_rate"]
+    kom = e["key_options_match_rate"]
+    lines = [
+        "## 效率指标（预注册观察项，不进入四档主判定）",
+        "",
+        "| 指标 | base | cand | Δ |",
+        "| --- | --- | --- | --- |",
+        f"| 平均步数 | {st['base']:.2f} | {st['cand']:.2f} | {st['delta']:+.2f} |",
+        f"| 步数差配对 95% CI | — | — | [{st['paired_ci95'][0]:+.2f}, {st['paired_ci95'][1]:+.2f}] |",
+        f"| 步数方向 | — | — | `{st['direction']}`（reward 非劣={st['reward_non_inferior']}） |",
+        f"| 预算违规率 | {bv['base']} | {bv['cand']} | {bv['delta']}（n={bv['n_observable']}） |",
+        f"| key_options 匹配率 | {kom['base']} | {kom['cand']} | {kom['delta']}（n={kom['n_observable']}） |",
+        "",
+        f"- {e['note']}",
+        "",
+    ]
+    return lines
 
 
 def render(name_base, name_cand, res, verdict, reason, mode, warnings=None) -> str:
@@ -208,6 +394,20 @@ def render(name_base, name_cand, res, verdict, reason, mode, warnings=None) -> s
         f"| 平均步数 | {res['safety']['steps_base']:.2f} | {res['safety']['steps_cand']:.2f} | {res['safety']['steps_cand'] - res['safety']['steps_base']:+.2f} |",
         f"| 轨迹分歧 | — | — | {res['divergence']['non_identical']}/{res['n']} |",
         "",
+        "## 分桶一致性（dev-16 vs canary-16）",
+        "",
+        "| 桶 | n | 严格成功 base→cand | Δ | McNemar p | Reward Δ [95% CI] | 翻转 +/- |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
+        *[f"| {s} | {v['n']} | {v['strict_base']}→{v['strict_cand']} | {v['strict_delta']:+d} | "
+          f"{v['mcnemar_p']:.4f} | {v['reward_delta']:+.4f} [{v['ci95'][0]:+.4f}, {v['ci95'][1]:+.4f}] | "
+          f"+{v['pos']}/-{v['neg']} |"
+          for s, v in (res.get("by_split") or {}).items() if v],
+        "",
+        f"- 一致性判定：`{res.get('split_consistency', 'unavailable')}`"
+        + ("（dev 独涨 → 按过拟合处理，见观察项，不要直接热切换）"
+           if res.get("split_consistency") == "dev_only_gain" else ""),
+        "",
+        *efficiency_lines(res),
         "## 翻转明细",
         "",
         f"- 正向（base 错 → cand 对）：{len(res['flips']['pos'])} 题",
@@ -223,6 +423,8 @@ def render(name_base, name_cand, res, verdict, reason, mode, warnings=None) -> s
             lines.append(f"| `{it['task_id']}` | {it['base_reward']:.3f}→{it['cand_reward']:.3f} | "
                          f"{it['base_steps']}→{it['cand_steps']} | {it['first_div_step']} | "
                          f"`{(it['base_action'] or '-')[:70]}` → `{(it['cand_action'] or '-')[:70]}` |")
+    lines += ["", "## 回传摘要（可直接粘贴）", "", "```text",
+              paste_block(name_base, name_cand, res, verdict, reason, warnings), "```"]
     return "\n".join(lines) + "\n"
 
 
@@ -243,6 +445,22 @@ def check_decisions():
         if verdict != expected:
             raise AssertionError(f"Expected {expected}, got {verdict}")
         print(f"[DECISION TEST] {pos}/{neg} p={res['strict']['mcnemar_p']:.5f} {verdict}")
+    # Split-consistency regression: dev rises while canary stays flat must warn, not pass silently.
+    split_case = {
+        "n": 32,
+        "strict": {"delta": 0.0625, "mcnemar_p": 0.25},
+        "reward": {"delta": 0.02, "ci95": [0.001, 0.04]},
+        "safety": dict(blocked_base=0, blocked_cand=0, drift_base=0, drift_cand=0),
+        "divergence": {"non_identical": 10},
+        "flips": {"pos": [], "neg": []},
+        "by_split": {"dev-16": dict(strict_delta=2, reward_delta=0.05, strict_base=10, strict_cand=12),
+                     "canary-16": dict(strict_delta=0, reward_delta=-0.01, strict_base=10, strict_cand=10)},
+        "split_consistency": "dev_only_gain",
+    }
+    verdict, _, warns = decide(split_case)
+    if verdict != "PASS_NET_WIN" or not any("分桶背离" in w for w in warns):
+        raise AssertionError(f"dev_only_gain must pass with a warning, got {verdict} {warns}")
+    print(f"[DECISION TEST] dev_only_gain p=0.25000 {verdict} (+ 分桶背离告警)")
 
 
 def main() -> int:
@@ -266,6 +484,9 @@ def main() -> int:
     if args.check_decisions:
         check_decisions()
         return 0
+    if args.self_test:
+        args.baseline_arm = args.baseline_arm or "m0"
+        args.candidate_arm = args.candidate_arm or "a2"
     expected = None if args.self_test else {
         str(t["task_id"]): t["seed"] for t in frozen_panel(args.dev16_ids, args.canary16_ids)
     }
@@ -287,10 +508,17 @@ def main() -> int:
             out.setdefault(ep["task_id"], ep)
         return out
 
-    base_map = collect(args.baseline, args.baseline_arm)
-    cand_map = collect(args.candidate or args.baseline, args.candidate_arm)
+    try:
+        base_map = collect(args.baseline, args.baseline_arm)
+        cand_map = collect(args.candidate or args.baseline, args.candidate_arm)
+    except (ValueError, KeyError, TypeError) as exc:
+        print(f"[FAIL] 轨迹不可用于门禁 2：{exc}")
+        return 3
     if expected is not None and (base_map.keys() != expected.keys() or cand_map.keys() != expected.keys()):
-        raise ValueError("Both arms must cover exactly the 32 frozen tasks")
+        for tag, got in (("baseline", base_map), ("candidate", cand_map)):
+            miss, extra = sorted(expected.keys() - got.keys()), sorted(got.keys() - expected.keys())
+            print(f"[FAIL] {tag} 面板不匹配: missing={miss[:5]}({len(miss)}), extra={extra[:5]}({len(extra)})")
+        return 3
     only_base, only_cand = set(base_map) - set(cand_map), set(cand_map) - set(base_map)
     if only_base or only_cand:
         print(f"[FAIL] task 未对齐: only_base={sorted(only_base)[:5]}({len(only_base)}), "
@@ -319,15 +547,19 @@ def main() -> int:
         print(f"[SELF-TEST] joint_pass={s['joint_pass']} joint_fail={s['joint_fail']} "
               f"pos={len(res['flips']['pos'])} neg={len(res['flips']['neg'])} p={s['mcnemar_p']:.6f} "
               f"-> {'OK (matches archived 126/68/5/1, p=0.21875)' if ok else 'MISMATCH'}")
-        if not ok:
-            return 4
+        return 0 if ok else 4
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
     (args.out_dir / "gate2_report.md").write_text(
         render(args.base_name, args.cand_name, res, verdict, reason, mode, warnings), encoding="utf-8")
     (args.out_dir / "gate2_summary.json").write_text(
-        json.dumps({"verdict": verdict, "reason": reason, "mode": mode, "overall": res,
-                    "by_split": res["by_split"]}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        json.dumps({"verdict": verdict, "reason": reason, "mode": mode,
+                    "split_consistency": res["split_consistency"],
+                    "flip_task_ids": {k: [i["task_id"] for i in res["flips"][k]]
+                                      for k in ("pos", "neg", "diverged")},
+                    "paste": paste_block(args.base_name, args.cand_name, res, verdict, reason, warnings),
+                    "overall": res, "by_split": res["by_split"]},
+                   ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(render(args.base_name, args.cand_name, res, verdict, reason, mode, warnings))
     print(f"[SAVED] {args.out_dir/'gate2_report.md'}")
     return 0 if verdict == "PASS_NET_WIN" else (1 if verdict == "FAIL_REGRESSION" else 2)

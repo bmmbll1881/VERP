@@ -1,6 +1,6 @@
 # VERP｜演示与复现
 
-[项目首页](../README.md) · [技术说明](POSTTRAINING.md) · [复现命令](#在-powershell-复现)
+[项目首页](../README.md) · [技术说明](POSTTRAINING.md) · [复现命令](#在-wsl-复现)
 
 ## 快速预览
 
@@ -8,7 +8,7 @@
 - **在线六题配对**。m0 与 DPO 臂共享同一基座与模拟器，严格成功保持 4/6，平均最终奖励 0.5274 → 0.6392。
 - **增益来源可定位**。六题中只有任务 14141 改变终局：从 `repeat_loop` 变为部分成功，步数 18 → 8，5 次 guard 拒绝降到 0。
 - **Final-200 Clean 全量配对**。Reward v3 均值 0.4796 → 0.5202，Δ = +0.0406（95% CI [+0.0070, +0.0797]）；严格成功 127 → 131，McNemar p=0.219。
-- **盲测与去偏**。200 题中 156 判平；44 道非平局正反序交换一致 37/44（84.1%），一致题中 DPO 25 vs SFT 12（p=0.0470）；DPO-v1 据此过审并锁定为当前基线。
+- **盲测与去偏**。200 题中 156 判平；44 道非平局正反序交换一致 37/44（84.1%），一致题中 DPO 25 vs SFT 12（p=0.0470）；DPO-v1 据此过审并锁定为最终交付基线。
 
 [在线评测输出](../results/VERP-minimal/arms/grpo/dpo-final669-online/result.json) · [训练摘要](../results/VERP-minimal/server-out/dpo-final669-evidence/train_summary.json) · [Final-200 汇总](../results/VERP-minimal/arms/grpo/final-clean-v1/summary.json) · [盲测结果](../results/VERP-minimal/arms/grpo/final-clean-audit/blind_gemini_200/final_blind_result.md) · [交换复跑判定](../results/VERP-minimal/arms/grpo/final-clean-audit/blind_gemini_200/run_20261125_swap/swap_consistency_report.md)
 
@@ -19,16 +19,18 @@
 3. 说明三条门禁为什么同时看：`dev_margin_up` 保证偏好方向没有走反，`chosen_logp_not_collapsed` 排除「margin 靠压低 chosen 绝对概率」的伪提升，`online_no_regression` 防止离线指标好看但真实任务退化。三项全过才允许把 DPO 臂作为候选。
 4. 再打开 [Final-200 汇总](../results/VERP-minimal/arms/grpo/final-clean-v1/summary.json) 与 [交换复跑判定](../results/VERP-minimal/arms/grpo/final-clean-audit/blind_gemini_200/run_20261125_swap/swap_consistency_report.md)：奖励均值提升与盲测一致子集同向，但严格成功差异未达显著；7 道非平局翻转题按盲测不确定样本冻结，不强行裁决。
 
-## 在 PowerShell 复现
+## 在 WSL 复现
 
-评测需要本地 CUDA 环境、已缓存的 Qwen3.5-2B 快照、SFT-669 适配器、DPO 适配器，以及带独立 Python 环境的 ShopSimulator v2.1 检出。路径可用 `--base`、`--sft-adapter`、`--dpo-adapter`、`--shop`、`--sim-python` 覆盖。
+以下命令从已配置的本地项目根目录运行。该环境包含 CUDA、Qwen3.5-2B 冻结快照、SFT-669 和 DPO-v1 适配器、ShopSimulator v2.1 及其独立 Python 环境。新克隆可直接阅读已发布的结果文件。复跑另需本地模型资产、上游源码与任务集、NF4 加载脚本及六题抽样所用的任务池。
 
-```powershell
-# 只校验路径、显存、任务清单与模拟器可用性
-python results/VERP-minimal/local/eval_dpo_final669.py --preflight
-# 六题两臂配对评测，输出 trajectory 与汇总
-python results/VERP-minimal/local/eval_dpo_final669.py --out OUT --dpo-adapter DIR
+```bash
+export PYTHONPATH="$PWD/results/VERP-minimal/upstream/src"
+v1_adapter=results/VERP-minimal/server-out/dpo-final669-evidence/adapter
+~/verp-env/bin/python results/VERP-minimal/local/eval_dpo_final669.py --preflight --dpo-adapter "$v1_adapter"
+~/verp-env/bin/python results/VERP-minimal/local/eval_dpo_final669.py --out OUT --dpo-adapter "$v1_adapter"
 ```
+
+路径可用 `--base`、`--sft-adapter`、`--dpo-adapter`、`--shop`、`--sim-python` 覆盖。
 
 DPO 训练在服务器（Tesla T4 双卡）上按 `results/VERP-minimal/local/dpo_final669.py` 的参数口径执行，入参依次为 `<pairs-dir> <base-model> <adapter-dir> <out-dir> <deadline-epoch>`；本地显存不足以完成同口径反向传播，本地只做评测。
 

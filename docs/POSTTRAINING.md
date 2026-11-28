@@ -78,7 +78,35 @@ FP32 NF4 compute，峰值 7.60 GiB；chosen logp 设 −0.15 硬停、dev margin
 - **本轮六题面板**：奖励增益集中在任务 14141（死循环 → 部分成功），其余五题终局不变；
   没有新增严格成功。放在 Final-200 全量结果里看，结论应表述为“轨迹效率与边界决策上的温和改进”，而非“整体购物能力或严格成功率的显著跃升”。
 
-## 6. 面试可追问的点
+## 6. 受控 RSI 结题
+
+从首个工具分歧点采样，只比较同工具的商品选择（`open_product`）和规格选择（`select_option`）。入池要求 chosen 终局奖励为 1.0，且无 blocked、hint 或 fallback。240 题冻结红线与采样、训练隔离，按 `(task_id, message_index)` 跨批去重。五批累计 60 对，新批权重 1.5 倍，从 SFT-669 重新训练。
+
+Gate 1 用 11 对离线样本检查归一化 margin 增量至少 0.01、chosen logp 变化至少 −0.1。Gate 2 包含用于过滤的 dev-16 和用于检验泛化的 canary-16，过线要求严格成功数不降且配对 Reward 差 95% CI 下界大于 0。终测用 Final-200 Clean。评测固定 Reward v3、`temperature=0.0` 和 `final_reward >= 0.999` 的严格成功口径。
+
+早期采样的 20 对全部发生在导航或终局，追加训练后 Gate 2 的 32 题购买选择均未改变。首批 S1/S2 数据的 S1 样本中，66.7% 选择了搜索首位，40% 的 chosen 仍是负分。两轮终测共有 8 道负翻转重合。后续入池约束针对这些现象收紧。
+
+| Gate 2 候选 | 严格成功 | Reward 差 | blocked 次数 | 判定 |
+| --- | ---: | ---: | ---: | --- |
+| v2，24 对 | 17/32 | +0.0000 | 0 | TIE_INCONCLUSIVE |
+| v3，36 对 | 7/16（仅 dev） | +0.0000 | 0 | PASS_DEV16_HEALTHY |
+| v4.2，48 对 | 17/32 | +0.0203 | 0 | TIE_INCONCLUSIVE |
+| v4.3，48 对 | 18/32 | +0.0501 | 3 | TIE_INCONCLUSIVE |
+| v5，60 对，3 epoch | 18/32 | +0.0486 | 0 | TIE_INCONCLUSIVE |
+| v5，60 对，4 epoch，NLL 0.02 | 18/32 | +0.0379 | 3 | TIE_INCONCLUSIVE |
+| v5，60 对，4 epoch，NLL 0 | 21/32 | +0.1623 | 5 | PASS_NET_WIN |
+
+| Final-200 Clean 模型臂 | 严格成功 | Reward 均值 | blocked 次数 | 相对 DPO-v1 翻转 |
+| --- | ---: | ---: | ---: | ---: |
+| SFT-669 | 127/200 | 0.4796 | 8 | — |
+| **DPO-v1** | **131/200** | **0.5202** | **10** | — |
+| 增量 DPO `e866b645` | 131/200 | 0.5169 | 21 | +11 / −11 |
+| DPO-v2，48 对，NLL 0.05 | 126/200 | 0.4819 | 5 | +4 / −9 |
+| RSI v5，60 对，4 epoch，NLL 0 | 130/200 | 0.5369 | 41 | +9 / −10 |
+
+RSI v5 在 Gate 2 的 dev 与 canary 各多通过 2 题，合计 17/32 → 21/32，Reward 差 +0.1623，95% CI [+0.0548, +0.2896]。Final-200 上的严格成功差为 −1 题（McNemar p=1.000），Reward 差 +0.0167，95% CI [−0.0386, +0.0749]，另有 7 题无购买终局。Gate 2 加入 NLL 0.02 后，blocked 从 5 降到 3，严格成功从 21/32 降到 18/32。这组对照显示了当前配置下的格式稳定性与严格成功权衡，最终交付 DPO-v1。[结题记录](../results/VERP-minimal/STATUS.md)
+
+## 7. 面试可追问的点
 
 - *为什么不用 GRPO？* 在线 rollout 需要常驻 96 GB GPU 与 veRL 资产；本轮用离线 DPO
   换取可审计的数据链和稳定训练，这是资源约束下的取舍，不是 GRPO 无效。
@@ -86,9 +114,9 @@ FP32 NF4 compute，峰值 7.60 GiB；chosen logp 设 −0.15 硬停、dev margin
   FP32 compute 保数值稳定，7.60 GiB 峰值可在服务器（Tesla T4 双卡）上完成。
 - *DPO 真的学到东西了吗？* 离线 margin 与在线终局同向、chosen logp 基本不变而
   rejected logp 下降，说明是相对概率重排而非压低优质回答；但样本量小，不外推。
-- *还差什么？* veRL 在线 GRPO 对照，以及按已完成的 16 题归因规则做 RSI 回放核验后再决定是否开跑。
+- *为何保留 DPO-v1？* RSI v5 过了 32 题门禁，到了 200 题终测少过 1 题，工具调用拦截多出 31 次。
 
-## 7. 证据索引
+## 8. 证据索引
 
 - `results/VERP-minimal/server-out/dpo-final669-evidence/train_summary.json`
 - `results/VERP-minimal/arms/grpo/dpo-final669-online/result.json`
@@ -98,4 +126,4 @@ FP32 NF4 compute，峰值 7.60 GiB；chosen logp 设 −0.15 硬停、dev margin
 - `results/VERP-minimal/arms/grpo/final-clean-audit/blind_gemini_200/final_blind_result.json`
 - `results/VERP-minimal/arms/grpo/final-clean-audit/blind_gemini_200/run_20261125_swap/swap_consistency_report.json`
 - `results/VERP-minimal/arms/grpo/final-clean-audit/followup/degradation_attribution_16.md`
-- `results/VERP-minimal/STATUS.md`（完整工作日志，含历史失败与审计细节）
+- `results/VERP-minimal/STATUS.md`（结题交接与冻结资产）
