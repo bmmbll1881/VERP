@@ -1,0 +1,9 @@
+# Local CPU verification, unit tests, and lint dependencies.
+# Note: `eval_gate2_paired.py` and `scripts/check_secrets.py` use Python >=3.10 stdlib only.
+# For a CPU-only PyTorch wheel in CI or local CPU checks, install torch with:
+#   pip install --index-url https://download.pytorch.org/whl/cpu torch>=2.5
+# For GPU training and NF4 evaluation, see requirements-train.txt.
+
+torch>=2.5
+pytest>=8,<10
+ruff>=0.9,<1

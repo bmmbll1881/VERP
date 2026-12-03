@@ -28,7 +28,7 @@ python -B results/VERP-minimal/local/eval_gate2_paired.py --check-decisions
 python -B results/VERP-minimal/local/eval_gate2_paired.py --self-test
 ```
 
-第一项检查四个判定场景，包含 dev 独涨的分桶警告。第二项使用本地冻结轨迹复算 200 题配对结果，预期双通过 126、双失败 68、正向 5、负向 1，McNemar p=0.21875。轨迹路径为 `results/VERP-minimal/arms/grpo/final-clean-v1/trajectories.jsonl`，可用 `--baseline` 指定同口径副本。归档位置见[交接](../results/VERP-minimal/STATUS.md)。
+第一项检查四个判定场景，包含 dev 独涨的分桶警告。第二项使用本地冻结轨迹复算 200 题配对结果，预期双通过 126、双失败 68、正向 5、负向 1，McNemar p=0.21875。轨迹路径为 `results/VERP-minimal/arms/grpo/final-clean-v1/trajectories.jsonl`，可用 `--baseline` 指定同口径副本。
 
 ## 在 WSL 复现
 

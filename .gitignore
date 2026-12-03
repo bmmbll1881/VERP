@@ -9,6 +9,8 @@ venv/
 # Local secrets / credentials
 .env
 *.env
+*.env.*
+!.env.example
 .kaggle/
 
 # Build and disposable intermediate artifacts

@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "verp-posttraining"
+version = "0.1.0"
+description = "VERP long-horizon shopping agent post-training archive, paired evaluation, and unit tests"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+torch = [
+    "torch>=2.5",
+]
+train = [
+    "torch>=2.5",
+    "transformers @ git+https://github.com/huggingface/transformers.git@7ea2320c76117e6742364808a666ef6f2fb40a67",
+    "tokenizers>=0.22,<=0.23.0",
+    "peft>=0.15,<1",
+    "accelerate>=1,<2",
+    "bitsandbytes>=0.45,<1",
+    "huggingface-hub>=0.25",
+]
+dev = [
+    "pytest>=8,<10",
+    "ruff>=0.9,<1",
+    "pre-commit>=3.7",
+]
+
+[tool.setuptools]
+py-modules = ["s1_token_level_base"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+target-version = "py310"
+line-length = 120
+exclude = [
+    "results/VERP-minimal/upstream",
+    "results/VERP-minimal/server-assets/src",
+    "results/VERP-minimal/arms",
+    "results/VERP-minimal/server-jobs",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "W"]
+ignore = ["E501"]

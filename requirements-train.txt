@@ -1,0 +1,15 @@
+# Proven GPU training and NF4 evaluation stack (Tesla T4 / RTX 4080S).
+# Derived from results/VERP-minimal/server-jobs/dpo-final669/verp-dpo-final669.ipynb
+# and results/VERP-minimal/upstream/pyproject.toml.
+#
+# External upstream dependency (environment, tool protocol, Reward v3):
+#   YYHDBL/shopping-grpo-longhorizon (commit 13d2b63)
+#   Expose via: export PYTHONPATH="$PWD/results/VERP-minimal/upstream/src"
+
+torch>=2.5
+transformers @ git+https://github.com/huggingface/transformers.git@7ea2320c76117e6742364808a666ef6f2fb40a67
+tokenizers>=0.22,<=0.23.0
+peft>=0.15,<1
+accelerate>=1,<2
+bitsandbytes>=0.45,<1
+huggingface-hub>=0.25

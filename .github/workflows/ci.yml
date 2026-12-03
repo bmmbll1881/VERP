@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: |
+            pyproject.toml
+            requirements.txt
+
+      - name: Install CPU test and lint dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.5"
+          pip install "pytest>=8,<10" "ruff>=0.9,<1"
+
+      - name: Check secrets and credential files
+        run: python scripts/check_secrets.py
+
+      - name: Run Ruff lint
+        run: ruff check .
+
+      - name: Run paired decision gate self-check
+        run: python -B results/VERP-minimal/local/eval_gate2_paired.py --check-decisions
+
+      - name: Run S1 token-level base smoke test
+        run: python s1_token_level_base.py
+
+      - name: Run unit tests
+        run: pytest -v

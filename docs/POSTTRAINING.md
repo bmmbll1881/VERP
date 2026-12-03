@@ -104,7 +104,7 @@ Gate 1 用 11 对离线样本检查归一化 margin 增量至少 0.01、chosen l
 | DPO-v2，48 对，NLL 0.05 | 126/200 | 0.4819 | 5 | +4 / −9 |
 | RSI v5，60 对，4 epoch，NLL 0 | 130/200 | 0.5369 | 41 | +9 / −10 |
 
-RSI v5 在 Gate 2 的 dev 与 canary 各多通过 2 题，合计 17/32 → 21/32，Reward 差 +0.1623，95% CI [+0.0548, +0.2896]。Final-200 上的严格成功差为 −1 题（McNemar p=1.000），Reward 差 +0.0167，95% CI [−0.0386, +0.0749]，另有 7 题无购买终局。Gate 2 加入 NLL 0.02 后，blocked 从 5 降到 3，严格成功从 21/32 降到 18/32。这组对照显示了当前配置下的格式稳定性与严格成功权衡，最终交付 DPO-v1。[结题记录](../results/VERP-minimal/STATUS.md)
+RSI v5 在 Gate 2 的 dev 与 canary 各多通过 2 题，合计 17/32 → 21/32，Reward 差 +0.1623，95% CI [+0.0548, +0.2896]。Final-200 上的严格成功差为 −1 题（McNemar p=1.000），Reward 差 +0.0167，95% CI [−0.0386, +0.0749]，另有 7 题无购买终局。Gate 2 加入 NLL 0.02 后，blocked 从 5 降到 3，严格成功从 21/32 降到 18/32。这组对照显示了当前配置下的格式稳定性与严格成功权衡，最终交付 DPO-v1。
 
 ## 7. 在线 GRPO-v1 补充验证（4080S 32G）
 
@@ -150,4 +150,4 @@ GRPO-v1 相对 SFT-669 取得净胜 `+2/-0`（McNemar `p=0.500`，Reward 95% CI 
 - `results/VERP-minimal/arms/grpo/final-clean-audit/blind_gemini_200/final_blind_result.json`
 - `results/VERP-minimal/arms/grpo/final-clean-audit/blind_gemini_200/run_20261125_swap/swap_consistency_report.json`
 - `results/VERP-minimal/arms/grpo/final-clean-audit/followup/degradation_attribution_16.md`
-- `results/VERP-minimal/STATUS.md`（结题交接与冻结资产）
+- `results/VERP-minimal/SHA256SUMS`（冻结适配器权重校验值）

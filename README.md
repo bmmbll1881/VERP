@@ -2,11 +2,11 @@
 
 面向多约束购物任务，在包含 23,421 件商品的 ShopSimulator v2.1 环境中训练小模型完成搜索、商品比较、规格选择和下单。最终交付 DPO-v1，在 Final-200 Clean 上严格成功 131/200，Reward v3 均值 0.5202。
 
-**Python · PyTorch · Qwen3.5-2B · LoRA SFT · Step-level DPO · 在线 GRPO**
+**Python · PyTorch · Qwen3.5-2B · LoRA SFT · Step-level DPO**
 
 [看演示](docs/demo.md#快速预览) · [复现](#运行与证据) · [技术说明](docs/POSTTRAINING.md)
 
-仓库包含后训练代码、冻结评测协议与结果摘要。完整本地复跑需要另外准备模型权重和模拟器。
+本仓库归档后训练关键脚本、冻结评测协议与结果摘要；完整复跑资产（模型权重、模拟器数据等）需另行准备。
 
 ## 演示结果
 
@@ -41,15 +41,15 @@ flowchart LR
 
 - **工具调用训练**。采用 LoRA + FP16，仅在助手动作 token 对应的位置计算 logits 和 loss，解决 8,192 token 上下文中全序列 logits 约占 12.68 GiB 导致的显存溢出。隔离 240 道冻结题，SFT-669 在独立 200 题终测上严格成功 127/200（63.5%），平均奖励 0.4796。
 - **商品与规格决策优化**。在首个工具调用分歧处截断，保留共享上下文，经模拟器终局重放验证后得到 12 个训练偏好对和 11 个验证偏好对。DPO-v1 在冻结终测上严格成功 131/200，平均奖励升至 0.5202（配对奖励差 95% CI [+0.0070, +0.0797]）。
-- **单卡在线强化学习**。在同一 NF4 基座挂载冻结参考 LoRA 和可训练策略 LoRA。第二轮启用 `causal-conv1d` 快速路径与跨任务批量 rollout，单轮耗时由 80.6 降至 27.8 分钟，峰值显存由 29.46 降至 17.75 GiB。GRPO-v1 终测严格成功 129/200，较 SFT-669 净增两题且原成功题均保持成功，平均奖励 0.4955。DPO-v1 以 131/200 和 0.5202 保持最终交付基线。
 - **数值稳定性**。FP16 LoRA 在 NF4 上出现非有限梯度后改用 FP32 compute，冻结 `beta=0.1 / lr=5e-6 / seed=20261124`，上限 2 epoch、峰值 7.60 GiB；评测侧设 chosen-logp 硬停与 dev 回退早停。
 - **双门禁验收**。离线偏好 margin、在线六题不退化、chosen logp 不坍塌三项同时判定，任一不过即回退到 m0。
+- **交付对照**。另做单卡在线 GRPO-v1 作对照：终测严格成功 129/200、奖励 0.4955，对 SFT-669 零回退（净增两题），但仍低于 DPO-v1 的 131/200 与 0.5202，故主交付仍为 DPO-v1。实现细节见[技术说明](docs/POSTTRAINING.md)。
 
 ## 运行与证据
 
 - [复现手册](docs/demo.md) 包含 CPU 自测、WSL CUDA 预检和六题评测命令。
 - [后训练说明](docs/POSTTRAINING.md) 记录训练契约、冻结终测和各路线对照。
-- [项目交接](results/VERP-minimal/STATUS.md) 记录冻结资产校验值、归档和恢复路径。
+- [冻结资产校验值](results/VERP-minimal/SHA256SUMS) 记录 SFT-669 与 DPO-v1 适配器权重 SHA-256 指纹。
 
 ## 目录
 
@@ -60,7 +60,7 @@ flowchart LR
 | `results/VERP-minimal/local/` | DPO 训练、六题在线评测与配对统计代码 |
 | `results/VERP-minimal/server-jobs/` · `server-assets/` | 服务器训练脚本与审计后的偏好对 |
 | `results/VERP-minimal/server-out/` · `arms/` | 训练摘要、日志与在线评测结果 |
-| `results/VERP-minimal/STATUS.md` | 结题交接与冻结资产 |
+| `pyproject.toml` · `tests/` · `.github/` | 依赖清单、CPU 单元测试、密钥检查与 CI 配置 |
 
 ## 诚实边界
 
@@ -69,6 +69,6 @@ flowchart LR
   McNemar p=0.219，不能表述为严格成功率显著跃升。
 - Gemini 盲测结论限定在一致非平局子集（DPO 25 vs SFT 12，p=0.0470）；156 平局与 7 道非平局翻转题均保留为不确定样本，不强行裁决。
 - DPO-v1 从 SFT-669 初始化并继续训练，交付为更新后的完整 LoRA 适配器，推理时单独加载基座。
-- 未实现 veRL 在线 GRPO；已补充单机 4080S 32G 轻量在线 GRPO-v1 验证（129/200，0.4955），作为 SFT-669 零回退稳健基线归档，主交付仍为 DPO-v1。历史盲测（另一条早期臂 A2r）strict 49% 低于上游 step100
+- 未实现 veRL 在线 GRPO；单机 4080S 32G 轻量在线 GRPO-v1（129/200，0.4955）仅作 SFT-669 零回退对照归档，不作为交付路线，主交付为 DPO-v1。历史盲测（另一条早期臂 A2r）strict 49% 低于上游 step100
   的 62%，不应与本报告模型混用。
 - 上游 step100 权重未取得，上游数字为公开归档值，非本地逐字节复跑。

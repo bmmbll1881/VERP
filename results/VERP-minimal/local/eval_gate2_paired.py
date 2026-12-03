@@ -377,7 +377,7 @@ def render(name_base, name_cand, res, verdict, reason, mode, warnings=None) -> s
         f"# 门禁 2 配对评测：{name_cand} vs {name_base}",
         "",
         f"- 生成时间：{datetime.now(timezone.utc).isoformat()}",
-        f"- 口径：strict = `final_reward >= 0.999`；purchase 为 `>= 0.549` 的代理；drift 为 `未 strict 且步数 >= 35` 的代理",
+        "- 口径：strict = `final_reward >= 0.999`；purchase 为 `>= 0.549` 的代理；drift 为 `未 strict 且步数 >= 35` 的代理",
         f"- **结论：`{verdict}`** — {reason}",
         f"- 数据模式：{mode}",
         *([f"- 观察项：{w}" for w in (warnings or [])]),
